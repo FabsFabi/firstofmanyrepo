@@ -15,6 +15,18 @@ Format per entry:
 
 ---
 
+## 2026-05-11 — ORI-001 — Pre-coordination snapshot
+- **Branch:** main (cutover snapshot, no feature branch — see protocol §2)
+- **Commit:** `9887d12`
+- **Files:** 44 changed (17 modified + 27 new); see commit body for full list
+- **PRD ref:** n/a (capture commit; PRD compliance review queued as follow-up)
+- **Session:** orchestrator
+- **Author:** Fabiola Orihuela
+- **Notes:** Captures parallel-session work done during scaffolding window so the audit trail starts honest from one cutover. Per-session attribution within is intentionally lost (option C, accepted trade). From the **next** commit forward, the protocol applies — feature branches, `SESSIONS.md` registration, `ALERTS.md` proposals for shared contracts.
+- **Followups (orchestrator queue):** ADR-006 i18n · ADR-007 Settings-via-Header-avatar · ADR-008 Coach model lock (Haiku vs spec's Sonnet 4) · ADR-009 GDPR edge functions · populate `CONTRACTS.md` Supabase + design-token tables · seed `BACKLOG.md` · promote ALR-001 to ORI-NNN items.
+
+---
+
 ## 2026-05-11 — ORI-000 — Initial scaffold of coordination layer
 - **Branch:** main (root commit)
 - **Commit:** `4c3f140`
