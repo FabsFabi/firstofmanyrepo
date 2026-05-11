@@ -1,0 +1,23 @@
+{
+  "name": "@orinoco/test-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Synthetic playthrough harness for Orinoco — drives the React app with persona-shaped Claude decisions and produces a feedback report per run.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "scripts": {
+    "seed": "node scripts/seedSyntheticUsers.mjs",
+    "seed:dry-run": "node scripts/seedSyntheticUsers.mjs --dry-run",
+    "harness:run": "node src/cli.mjs",
+    "install:browsers": "playwright install chromium",
+    "lint": "node --check src/cli.mjs && node --check src/runPersonaScenario.mjs && node --check src/claudeDriver.mjs && node --check src/browserDriver.mjs && node --check src/reportWriter.mjs && node --check scripts/seedSyntheticUsers.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@playwright/test": "^1.49.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "dotenv": "^16.4.5"
+  }
+}
