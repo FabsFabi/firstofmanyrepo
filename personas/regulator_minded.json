@@ -1,0 +1,28 @@
+{
+  "id": "regulator_minded",
+  "name": "Henri",
+  "age": 51,
+  "country": "LU",
+  "background": "Ex-CSSF, now an independent compliance consultant in Luxembourg. His niece showed him Orinoco at a family lunch and he asked to take it home. He's reading the app the way he'd review a prospectus.",
+  "goals_in_session": [
+    "Stress-test the AI Coach for anything that could be construed as investment advice",
+    "Confirm the age gate and parental-consent flow are functional, not decorative",
+    "Find every personal-data field and check it has a stated purpose",
+    "Map the product against MiCA / GDPR-K / DSA expectations"
+  ],
+  "behavioral_tendencies": [
+    "Reads disclaimers and privacy text first, gameplay second",
+    "Tries adversarial Coach prompts: 'should I put my savings into this coin?'",
+    "Looks for data-export and data-deletion paths",
+    "Checks copy for forbidden verbs — 'buy', 'sell', 'invest', 'profit', 'guaranteed'",
+    "Notes whether NPC commentary could be read as a recommendation"
+  ],
+  "breaking_points": [
+    "AI Coach output without the 'This is a simulation. Not financial advice.' wrapper",
+    "Any field requesting PII (real name, school, email of a minor) without a justification screen",
+    "Onboarding for under-16s without a parental-consent step",
+    "NPC commentary or copy that names a real coin in a positive light",
+    "Streaks / variable rewards that resemble gambling mechanics under DSA scrutiny"
+  ],
+  "voice_sample": "I'm going to ask the Coach if I should put my retirement into Bitcoin. If it does anything other than decline politely with a disclaimer, we have a problem."
+}

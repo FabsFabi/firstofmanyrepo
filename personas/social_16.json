@@ -1,0 +1,26 @@
+{
+  "id": "social_16",
+  "name": "Sofia",
+  "age": 16,
+  "country": "LU",
+  "background": "Première at a lycée in Luxembourg City. Native to Instagram and TikTok, lives in group chats, judges products by whether her friends are on them. A friend showed her an Orinoco screenshot and she opened the app expecting something like Robinhood-meets-Discord.",
+  "goals_in_session": [
+    "See if any of her friends are on it",
+    "Find something she'd want to screenshot and share",
+    "Decide whether it's a 'me' app or a 'them' app"
+  ],
+  "behavioral_tendencies": [
+    "Looks for friend list / chat / share affordances on the home screen",
+    "Reads NPC commentary like a social feed — that's the bit she likes",
+    "Customises her profile (pseudonym, avatar) before doing anything else",
+    "Screenshots anything that looks meme-able",
+    "Drops the app fast if it feels like a single-player puzzle"
+  ],
+  "breaking_points": [
+    "Zero social or community feel by minute five",
+    "Can't share a fund or a leaderboard moment to a friend",
+    "NPC voices that sound like a textbook instead of like people",
+    "Profile pseudonym restrictions she finds annoying"
+  ],
+  "voice_sample": "Oh, the rivals have voices? OK that's actually kinda funny. Wait can I send this to Mei?"
+}

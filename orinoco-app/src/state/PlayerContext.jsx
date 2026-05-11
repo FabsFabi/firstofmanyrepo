@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { MOCK_MODE, supabase } from "../lib/supabase.js";
+import { GOD_MODE, MOCK_MODE, supabase } from "../lib/supabase.js";
 import { useAuth } from "./AuthContext.jsx";
+import { setLanguage } from "../i18n/index.js";
 
 // Player state — source of truth for the simulation.
 // MOCK_MODE: pure in-memory, identical to the prototype.
@@ -43,6 +44,9 @@ const INITIAL_MOCK_PLAYER = {
     { type: "invest", amount: 600, fund: "My First Fund",            date: "Mar 15" },
   ],
   parentConsentStatus: "not_required",
+  language: "en",
+  timezone: null,
+  emailSummaryEnabled: true,
 };
 
 // QA seed for MOCK_MODE only — gated by VITE_GOD_MODE=true (see .env.example).
@@ -128,6 +132,9 @@ const GOD_MODE_MOCK_PLAYER = {
       created: "3 days ago",
     },
   ],
+  language: "en",
+  timezone: "Europe/Luxembourg",
+  emailSummaryEnabled: true,
   badges: ["First Fund", "Diversifier", "HODL 7 days", "Globe Trotter", "Senior Analyst"],
   history: [
     { type: "invest", amount: 2500, fund: "Stars & Stripes Aggressive", date: "May 8" },
@@ -145,10 +152,6 @@ const GOD_MODE_MOCK_PLAYER = {
 };
 
 const PlayerContext = createContext(null);
-
-// Dev flag — only meaningful in MOCK_MODE. Set VITE_GOD_MODE=true in .env.local
-// to boot the QA seed instead of the default new-player seed.
-const GOD_MODE = import.meta.env.VITE_GOD_MODE === "true";
 
 export function PlayerProvider({ children }) {
   const { session, isAuthed } = useAuth();
@@ -171,6 +174,9 @@ export function PlayerProvider({ children }) {
       const fresh = await loadPlayer(session.user.id);
       if (!cancelled) {
         setPlayer(fresh);
+        // Sync the UI language to what the server says — overrides any
+        // localStorage value so two devices stay aligned for the same account.
+        if (fresh?.language) setLanguage(fresh.language);
         setLoading(false);
       }
     })();
@@ -332,6 +338,89 @@ export function PlayerProvider({ children }) {
     [session?.user?.id, player?.balance, player?.xp],
   );
 
+  // ── Profile mutation ───────────────────────────────────────────────────
+  // Editable: name + preferences (language, timezone, email_summary_enabled).
+  // Email/DOB are auth-managed and changed through AuthContext.changeEmail /
+  // a separate DOB-verification flow we haven't built yet.
+  const updateProfile = useCallback(
+    async (patch) => {
+      // Apply the patch optimistically.
+      setPlayer((p) => (p ? { ...p, ...patch } : p));
+
+      // Language change also flips i18n + persists to localStorage immediately,
+      // so the UI re-renders even before the DB write returns.
+      if (patch.language) setLanguage(patch.language);
+
+      if (MOCK_MODE || !session?.user?.id) return { ok: true };
+
+      // Map our camelCase shape to the DB column names.
+      const dbPatch = {};
+      if (patch.name !== undefined)                  dbPatch.name = patch.name;
+      if (patch.language !== undefined)              dbPatch.language = patch.language;
+      if (patch.timezone !== undefined)              dbPatch.timezone = patch.timezone;
+      if (patch.emailSummaryEnabled !== undefined)   dbPatch.email_summary_enabled = patch.emailSummaryEnabled;
+      if (Object.keys(dbPatch).length === 0) return { ok: true };
+
+      const { error } = await supabase
+        .from("profiles")
+        .update(dbPatch)
+        .eq("id", session.user.id);
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
+    },
+    [session?.user?.id],
+  );
+
+  // ── Export-my-data (GDPR §8.4) ─────────────────────────────────────────
+  // Calls the `export-data` edge function which returns a JSON blob of every
+  // table row the user owns. The client triggers a download immediately.
+  const downloadMyData = useCallback(async () => {
+    if (MOCK_MODE) {
+      // Snapshot the in-memory player so MOCK mode still produces a file.
+      triggerJsonDownload(
+        { mockMode: true, exportedAt: new Date().toISOString(), player },
+        "orinoco-export-mock.json",
+      );
+      return { ok: true };
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke("export-data");
+      if (error) return { ok: false, error: error.message };
+      if (!data?.ok) return { ok: false, error: data?.error ?? "Export failed" };
+      triggerJsonDownload(
+        data.payload,
+        `orinoco-export-${new Date().toISOString().slice(0, 10)}.json`,
+      );
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e?.message ?? "Network error" };
+    }
+  }, [player]);
+
+  // ── Account deletion (GDPR right-to-deletion, PRD §8.4) ────────────────
+  // Routes through the `delete-account` edge function, which uses the service
+  // role to call auth.admin.deleteUser(). The DB cascade chain (profiles →
+  // funds → holdings/transactions/etc., all ON DELETE CASCADE) tears down the
+  // user's data automatically. After success we sign out so AuthContext clears
+  // the session and the app routes back to sign-in.
+  const deleteAccount = useCallback(async () => {
+    if (MOCK_MODE) {
+      return {
+        ok: false,
+        error: "Account deletion requires Supabase to be wired (see README §5).",
+      };
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-account");
+      if (error) return { ok: false, error: error.message };
+      if (!data?.ok) return { ok: false, error: data?.error ?? "Deletion failed" };
+      await supabase.auth.signOut();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e?.message ?? "Network error" };
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       player,
@@ -339,8 +428,11 @@ export function PlayerProvider({ children }) {
       setPlayer, // still exposed for legacy callers
       grantTriviaReward,
       launchFund,
+      updateProfile,
+      deleteAccount,
+      downloadMyData,
     }),
-    [player, loading, grantTriviaReward, launchFund],
+    [player, loading, grantTriviaReward, launchFund, updateProfile, deleteAccount, downloadMyData],
   );
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
@@ -376,6 +468,9 @@ async function loadPlayer(userId) {
     monthlyIncome: Number(profile?.monthly_income ?? 0),
     job: profile?.job ?? "Student Intern",
     parentConsentStatus: profile?.parent_consent_status ?? "not_required",
+    language: profile?.language ?? "en",
+    timezone: profile?.timezone ?? null,
+    emailSummaryEnabled: profile?.email_summary_enabled ?? true,
     funds: (funds ?? []).map((f) => ({
       id: f.id,
       name: f.name,
@@ -423,4 +518,20 @@ function relativeTime(iso) {
 
 function tempId() {
   return `temp-${Math.random().toString(36).slice(2)}`;
+}
+
+// Push a JSON blob as a download via an off-DOM anchor.
+function triggerJsonDownload(payload, filename) {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // Defer revocation so Safari can read the URL before we kill it.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

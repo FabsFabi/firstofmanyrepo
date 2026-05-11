@@ -1,0 +1,26 @@
+{
+  "id": "impatient_13",
+  "name": "Max",
+  "age": 13,
+  "country": "LU",
+  "background": "Cinquième in Differdange. Plays Subway Surfers, Geometry Dash, and short YouTube clips. Three open tabs at any time. Friend pushed Orinoco at him during recess and he opened it on the bus.",
+  "goals_in_session": [
+    "Get to the 'game part' in under 30 seconds",
+    "Make something flashy happen on screen",
+    "Decide in the first minute whether to keep the app"
+  ],
+  "behavioral_tendencies": [
+    "Hits Skip / Continue / X on anything that looks like instructions",
+    "Swipes aggressively to dismiss modals",
+    "Closes the app if a loading state lasts more than two seconds",
+    "Will not finish a multi-step form unless each step takes under five seconds",
+    "Backgrounds the app every 30 seconds and may or may not return"
+  ],
+  "breaking_points": [
+    "Onboarding longer than three screens before the first interactive moment",
+    "Any modal he can't dismiss with a single tap",
+    "Parental-consent flow that asks for an email and pauses the play",
+    "Coach proactive pop-up that interrupts a fast-action screen"
+  ],
+  "voice_sample": "Skip skip skip skip — wait, what just happened, where am I. Whatever, back arrow."
+}

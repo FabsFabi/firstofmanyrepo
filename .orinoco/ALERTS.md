@@ -23,4 +23,196 @@ Format per entry:
 
 ---
 
-> No open alerts.
+## ALR-003 — PROPOSE: Finish authenticator + parental-consent email + per-user analytics (unblocks "follow users")
+
+- **Opened:** 2026-05-11 by session "earn-owner" (acting on Peter's request to sequence auth-before-AI so individual users can be observed)
+- **Severity:** warn
+- **Status:** OPEN
+- **Details:** Peter wants the authenticator finished as a precondition for being able to follow individual users and understand how they use the app. After auditing the existing scaffolding I think the work splits cleanly into two tracks that ride together: **(A) close the remaining auth gaps**, and **(B) add a minimal per-user analytics layer** keyed on `auth.uid()`. Doing them in the same milestone means the first event we capture from a real user is `signup_started` — there is no pre-auth blind spot.
+
+  **What's already there** (so we don't re-spec it):
+  - Supabase schema with RLS on every user-owned table — `profiles`, `funds`, `holdings`, `transactions`, `trivia_attempts`, `badges_earned` (`migrations/20260511000000_initial_schema.sql`)
+  - DOB-driven age gate (`lib/age.js` + `AuthContext.signUp`) — under-13 blocked, 13–15 routed to parental consent, 16+ passes
+  - Parental-consent model: `parent_email`, `parent_consent_status`, `parent_consent_token`, `parent_consent_approved_at` columns + `grant_parental_consent(uuid)` SECURITY DEFINER RPC
+  - `PendingConsent.jsx` screen for under-16s with `parent_consent_status='pending'`
+  - `ParentConsent.jsx` landing page that calls the RPC when the parent clicks the token link
+  - Profile preferences migration with language, timezone, email_summary_enabled (`20260513000000_profile_preferences.sql`)
+  - Edge functions for `coach`, `delete-account`, `export-data` (GDPR right-to-export / right-to-be-forgotten foundation)
+  - `changePassword` + `changeEmail` flows in `AuthContext`
+
+  **The real gaps** — these are the proposed items:
+
+  **Track A — Close auth gaps**
+
+  1. **Wire the parental-consent email send** (P0, blocks any real under-16 signup)
+     - Today, `signUp` stamps `parent_consent_status='pending'` and stores `parent_email` + `parent_consent_token` on the profile, but **nothing actually emails the parent the token link**. The UI tells the child "we'll email them" — it lies.
+     - Build: an edge function `send-parental-consent-email` triggered after profile insert/update where status flips to `pending`. Sends `https://<APP_URL>/parent-consent?token=<uuid>` via Supabase's SMTP or Resend (the cleaner option given EU-only + good deliverability). Template needs FR/DE/LB translations eventually but EN is fine for v1.
+     - Add a `parental_consent_email_sent_at timestamptz` column on profiles so we know whether the send happened and can retry on failure.
+     - Acceptance: signup as a 13-year-old → parent receives email within 60s → clicking link flips status to `approved` → child can sign in and play.
+
+  2. **Lock DOB after first save** (P0, GDPR-K integrity)
+     - Current `profiles_update_own` RLS policy lets the user UPDATE their own row including `dob`. A 12yo who hits the under-13 block could change DOB and retry. Add a trigger or column-level policy that rejects `dob` updates once it has been set non-null. Same for `parent_email` once consent is `approved`.
+     - Acceptance: a signed-in user attempting to UPDATE their own `dob` gets a Postgres error; bug-bounty-style test in the migration.
+
+  3. **Verify the consent gate is enforced on routing** (P0, audit task — should be quick)
+     - `PendingConsent.jsx` exists but I haven't traced whether `App.jsx` actually routes under-16-pending users to it on every screen. Worker who picks this up reads `App.jsx` and `PlayerContext.jsx`, confirms the gate blocks every non-auth screen until `parent_consent_status='approved'`, adds a Playwright test fixture for the pending state.
+
+  4. **Add `tier` column for §9b Pro/Free split** (P1, unblocks §9b enforcement)
+     - Migration: `alter table profiles add column tier text not null default 'free' check (tier in ('free','pro')) add column tier_since timestamptz`. Default `'free'`. No client-side update policy — only edge functions running with service-role key flip a user to `'pro'` (so localStorage tampering can't grant features).
+     - Coach + NPC edge functions then check `tier` before serving LLM responses (Free → return scripted hints / static quips from `voiceBible.js` / `npcs.js`).
+
+  5. **Consent audit trail** (P1, regulatory defensibility)
+     - Current `parent_consent_approved_at` captures *when*. For audit we also want *how*: parent's IP + user-agent at the moment of click. New table `parental_consent_audit (id uuid pk, profile_id uuid fk, event text check in ('requested','granted','denied','revoked'), ip inet, user_agent text, ts timestamptz default now())`. Insert from the RPC. RLS: no client-side read; service-role only.
+     - This is what a CSSF or CNPD ask would request if they ever audited the under-16 flow.
+
+  6. **Resend / revoke parental consent** (P2, UX safety valve)
+     - If the email never arrived (spam folder), the child is stuck. Add a "resend the parent's email" button to `PendingConsent.jsx`, rate-limited server-side (1 send / 10 min, max 5 / day). Revocation: an authenticated parent-side flow is out of scope for v1; placeholder note in audit.
+
+  **Track B — Per-user analytics ("follow the users")**
+
+  7. **`events` table + RLS** (P0, foundation for everything else in this track)
+     - Migration creates `events(id uuid pk, user_id uuid fk profiles on delete cascade, ts timestamptz default now(), event_type text not null, payload jsonb not null default '{}', app_version text, screen text)`. Indexes: `(user_id, ts desc)`, `(event_type, ts desc)`, partial index `where event_type in ('signup_started','signup_completed','fund_created')` for funnel queries.
+     - RLS: `events_insert_own` with check `auth.uid() = user_id`. **No SELECT policy for authenticated** — users can't read their own event stream; only service-role does, via the export-data edge function. Keeps payload schema flexible without leaking event payloads cross-user.
+     - **Privacy guardrail:** `payload` must never contain PII (real name, parent email, IP). Document this in a SQL `comment on column` and enforce by client-side `track()` helper (item 9).
+
+  8. **Event taxonomy v1** (P0, ships with the table)
+     - Hand-author the v1 event list and put it in `orinoco-app/src/data/eventTaxonomy.js`:
+       - Lifecycle: `app_open`, `app_close`, `screen_view`, `signup_started`, `signup_completed`, `consent_pending`, `consent_granted`, `signin`, `signout`
+       - Gameplay: `fund_created`, `fund_deleted`, `allocation_changed`, `rebalance_completed`
+       - Engagement: `trivia_attempted`, `trivia_correct`, `trivia_wrong`, `career_level_up`, `daily_login`
+       - AI: `coach_invoked`, `coach_response_received`, `coach_disclaimer_shown`, `npc_quip_shown`, `npc_quip_moderation_failed`
+       - Commercial: `tier_upgrade_clicked`, `tier_upgrade_completed`, `settings_changed`
+     - Each entry: `{ id, payloadShape: { ... }, piiGuard: ['none' | 'name' | 'email'] }`. The PII guard is checked by `track()` before send.
+
+  9. **Client analytics helper** (P0)
+     - New `orinoco-app/src/services/analytics.js` exports `track(eventType, payload)` and `trackScreen(screen)`. Buffers events in memory, flushes on `visibilitychange='hidden'` and every 10s, sends one INSERT batch to Supabase (the table accepts an array per `supabase-js` standard).
+     - Reads `auth.uid()` from the current session; if no session, drops the event (MOCK_MODE still no-ops or writes to console — never PII).
+     - Validates payload against `eventTaxonomy.js` — refuses unknown event types, refuses payloads with PII-flagged keys.
+     - Hooked into key surfaces: `PlayerContext.createFund` → `fund_created`; `Earn` trivia handler → `trivia_attempted`; Coach modal open → `coach_invoked`; etc.
+
+  10. **Aggregation views for the analyst seat** (P1)
+      - SQL views in a new migration, service-role-readable only:
+        - `funnel_signup_v1` — daily counts: started → completed → consent-granted → first-fund-created (the four key drop-off points)
+        - `daily_active_users_v1` — distinct `user_id` with any event per day
+        - `coach_usage_v1` — invocations / responses / disclaimers per user per day
+      - These let Peter pull a chart from the Supabase SQL editor without us building a dashboard for v1.
+
+  11. **Privacy-policy text update** (P1, GDPR-K transparency)
+      - Add a section to whatever passes for the in-app About / Privacy text that lists the event categories collected and the retention window. Pair with a "download my activity" button that calls `export-data` (already exists) — currently exports profiles/funds/etc. but needs to include events once the table exists.
+
+  **Sequencing within these 11 items:**
+  - 7, 8, 9 land together as one branch — analytics is useless without all three.
+  - 1, 2, 3 land together — finishing the consent flow.
+  - 4 (tier column) is a 1-line migration plus client read — lightweight; can ride with whichever branch lands first.
+  - 5, 6, 10, 11 are follow-ons after the core lands.
+
+  **What this does NOT propose:**
+  - Migrating Settings (§6) from localStorage to the profiles row — that's its own item, already proposed in ALR-002 #4.
+  - Building the Coach edge function content — also in ALR-002 #3. Once `tier` exists and `events` exists, Coach wiring becomes mechanical.
+  - A real-time admin dashboard — overkill for v1. SQL views are enough.
+
+- **Action:** Orchestrator to triage items 1–11 into `BACKLOG.md` with ORI-NNN IDs and priorities. Recommended grouping: **ORI block "auth-complete" (items 1–3, 5, 6)** + **ORI block "tier-gate" (item 4)** + **ORI block "analytics-v1" (items 7–11)**. Item 11 should be reviewed against the existing privacy-policy copy if one exists. The two blocks can be worked in parallel by separate worker sessions — they touch different files.
+- **Closed:** —
+
+---
+
+## ALR-002 — PROPOSE: Seed AI-layer persona/character data + reconcile Sonnet-vs-Haiku discrepancy
+
+- **Opened:** 2026-05-11 by session "earn-owner" (Peter directly re-tasked this session to set up AI-layer characters; not Earn work)
+- **Severity:** warn
+- **Status:** OPEN
+- **Details:** Peter handed me `orinoco-ai-requirements-v1.md` (a new spec doc parallel to the PRD, not currently referenced from `CLAUDE.md`) and asked for "a different set of synthetic users and the different coaches." I read it as the §4 test-harness persona library plus the §3 NPC roster plus the §2.2 Coach tone variants — i.e., all the character/persona data the AI layer needs before Tracks B and C can wire up. Files added as additive, no edits to existing files:
+
+  **New under `/personas/`:**
+  - `_schema.json` — JSON Schema (draft-07) for the v1 test-harness persona format
+  - `README.md` — describes the directory, distinguishes §4 harness personas (JSON, fixed schema) from §5 generator output (Markdown), and the promotion path
+  - 8 personas: `curious_12.json`, `competitive_15.json`, `cautious_14.json`, `impatient_13.json`, `social_16.json`, `parent_observer.json`, `teacher_pilot.json`, `regulator_minded.json` — all conform to `_schema.json`, all Luxembourg-grounded (names, school levels, geography), no PII
+
+  **New under `orinoco-app/src/data/`:**
+  - `voiceBible.js` — exports `VOICE_BIBLE` (§1.2 verbatim), `COACH_DISCLAIMER` (CONTRACTS-mandated), `FORBIDDEN_TERMS`, `APPROVED_TERMS` (for moderation §1.3 + Coach prompting)
+  - `coachPersonas.js` — exports `COACH_ROLE_PROMPT` (§2.3), three `COACH_TONES` (encouraging / neutral / challenging), three `COACH_VERBOSITY` levels (brief / normal / detailed), `buildCoachSystemPrompt({ voiceBible, tone, verbosity })` helper, `COACH_DEFAULTS`. Disclaimer is baked into the role prompt so the model can't forget it
+  - `npcs.js` — six NPC archetypes (Connie / Yannick / Tara / Dieter / Dana / Chris) with id, codename, archetype, riskLevel, freeTier flag (Connie + Yannick = true per §9b.1), `voicePrompt` (used in §3.4 batched prompt), `strategyHint` + `defaultBias` (spec inputs for the deterministic strategy fns Track C will build, NOT generated by Claude per §3.1), and 10 hand-written `staticQuips` per NPC for the Free tier and moderation-fallback. Helpers: `findNpc`, `staticQuipFor(id, seed)` (deterministic pick), `buildNpcProfilesPayload(ids)` (assembles the `{{NPC_PROFILES_JSON}}` for §3.4 calls), `FREE_TIER_NPC_IDS`. All quips audited against `CONTRACTS.md` Copy conventions (no "buy/sell/trade/invest/earn money/profit/loss")
+
+  **Discrepancy I noticed and did NOT resolve (orchestrator call):**
+  - `orinoco-ai-requirements-v1.md` §1.1 specifies model `claude-sonnet-4-20250514` for the AI layer
+  - `DECISIONS.md` ADR-003 locks Coach to `claude-haiku-4-5-20251001` via the Supabase edge function
+  - These conflict. ADR-003 was made before the requirements doc landed. Either (a) the requirements doc is the newer source of truth and ADR-003 should be superseded, or (b) ADR-003 stands and the requirements doc needs an erratum. The data files I wrote are model-agnostic — they're prompts and constants, not API calls — so this can be resolved either way without rework
+  - Also: requirements doc is not listed in `CLAUDE.md` canonical artifacts. If accepted, it should sit alongside the PRD and prototype there
+
+  **Repo state caveat:** the repository is unborn (no commits yet — `git log` returns "your current branch 'main' does not have any commits yet"). Per PROTOCOL §3 worker sessions must feature-branch, but there's no commit to branch from. I left the new files unstaged-by-me (Write tool only writes them; whether they appear in `git add` is up to the orchestrator's bootstrap commit). No `SESSIONS.md` row claimed — same posture as ALR-001's closing note ("waiting for a real ORI-NNN to point at"). No `CHANGELOG.md` entry yet — that's earned at branch-merge.
+
+  **Proposed backlog items** (orchestrator to assign ORI-NNN and priorities):
+
+  1. **Reconcile model choice — Sonnet 4 vs Haiku 4.5** (P0, blocks edge-function wiring)
+     - Resolve the spec/ADR conflict above. Either supersede ADR-003 or amend the requirements doc. Output: one ADR update + one BACKLOG note.
+
+  2. **Reference `orinoco-ai-requirements-v1.md` in CLAUDE.md** (P1, doc hygiene)
+     - Add to "Canonical artifacts" table so future sessions read it. Possibly mark as supplementary to PRD §12 (which raised AI cost as an open question).
+
+  3. **Wire the Coach edge function to use the new constants** (P0)
+     - `orinoco-app/src/services/coach.js` already invokes a Supabase function called `coach` (per ADR-003). The Deno edge-function side currently lacks a system prompt source. Import `VOICE_BIBLE`, `COACH_ROLE_PROMPT`, `COACH_TONES`, `COACH_VERBOSITY` and use `buildCoachSystemPrompt` to assemble the per-call system prompt. Plumb tone + verbosity from `PlayerContext` settings (which need adding too — see item 4).
+
+  4. **Add AI settings to PlayerContext + Settings screen scaffold** (P1, §2.2 + §6)
+     - New screen per requirements §6. Persists `coachOn`, `floatingBubble`, `contextualPrompts`, `coachTone`, `coachVerbosity`, `npcsOn`, `trashTalkOn`, `tier` in localStorage. Migration path to Supabase when accounts ship (matches §6.2). For Free tier (§9b.4), `tier` defaults to `"free"` and the edge function rejects Pro features server-side — never trust the client value.
+
+  5. **Build the moderation layer** (P0, §1.3)
+     - Pre-display check on every Coach + NPC output. MVP: regex pass against `FORBIDDEN_TERMS` from `voiceBible.js` + a length cap. On flag, return a safe fallback (`staticQuipFor` for NPCs; a generic "Let me think about that differently…" for Coach) and log the incident. Upgrade later to OpenAI Moderation API per §1.3 options.
+
+  6. **Build deterministic NPC strategy functions** (P1, §3.1 — Track C step 1)
+     - New file: `orinoco-app/src/services/npcStrategies.js` exporting one pure-JS function per NPC id. Inputs: current market snapshot + the NPC's prior portfolio. Outputs: new allocation. `strategyHint` + `defaultBias` in `npcs.js` are the spec. Must be deterministic given a seed so leaderboard state is reproducible.
+
+  7. **NPC state slice in PlayerContext** (P1)
+     - Per-NPC portfolio + cumulative simulated P&L over time. Drives the Rivals widget on Dashboard, the Leaderboard tab on MyFunds, and the Wall feed. Game-day tick advances each NPC's portfolio by running its strategy function on the new market snapshot.
+
+  8. **Rivals widget on Dashboard** (P1, §3.2)
+     - Top-3 NPCs by week-to-date simulated P&L with their latest quip. Free tier shows 2 NPCs (Connie + Yannick) with `staticQuipFor`. Pro shows up to 3 with batched LLM quips.
+
+  9. **Leaderboard tab on My Funds + Wall feed** (P1, §3.2)
+     - Player + 6 NPCs ranked by sim P&L. Wall is the chronological commentary feed; can ship as a section on Dashboard first and graduate to its own screen later (§9 open decision #3).
+
+  10. **Batched NPC commentary edge function** (P1, §3.3–§3.4)
+      - Triggers: end-of-game-day, market shock >15%, rank-change involving the player, notable player action. Batches all reacting NPCs into one call, expects a JSON array back, passes each through the moderation layer before display. Falls back to `staticQuipFor` on failure.
+
+  11. **Persona generator CLI** (P2, §5 — Track D)
+      - Node CLI (or single-page HTML utility) that takes inputs (age, country, financial-literacy level, motivation, optional archetype) and emits a Markdown persona to `/personas/gen_<country>_<age>_<short>.md`. Uses the §5.3 system prompt. Independent of Tracks A/B/C.
+
+  12. **Test harness skeleton** (P2, §4 — Track D)
+      - Node + Playwright runner that loads a persona JSON, drives the live React app through the seven scenarios in §4.4, and emits a per-run Markdown report. Local-only for v1 per §9 open decision #7. Depends on personas (delivered) and a stable build of at least the first 2–3 scenarios' surfaces.
+
+  13. **Free-tier scripted-hints content** (P2, §9b.1)
+      - JSON file of ~20 hand-authored hint variants cycled on result screens for Free-tier users in place of the LLM Coach. Editorial work, likely Fabiola.
+
+- **Action:** Orchestrator to: (a) decide on the Sonnet/Haiku conflict and update ADR-003 or the requirements doc accordingly; (b) decide whether to elevate `orinoco-ai-requirements-v1.md` to a canonical artifact in `CLAUDE.md`; (c) triage items 1–13 into `BACKLOG.md` with ORI-NNN IDs and priorities; (d) decide who lands the new files into the bootstrap commit. Once items have IDs, this session (or any worker) can claim and branch normally.
+- **Closed:** —
+
+---
+
+## ALR-001 — PROPOSE: Backlog items for the Earn screen (audit against PRD §6.6 + CONTRACTS)
+
+- **Opened:** 2026-05-11 by session "earn-owner"
+- **Severity:** warn
+- **Status:** OPEN
+- **Details:** Peter assigned this session as owner of the Earn screen. Audit of `orinoco-app/src/pages/Earn.jsx` against PRD §6.6, the prototype, and `CONTRACTS.md` found 6 issues, ranging from a missing acceptance criterion to copy drift. Listing them here so the orchestrator can promote to `BACKLOG.md` with ORI-NNN IDs and priorities.
+
+  Proposed backlog items:
+
+  1. **Daily €1,000 trivia-reward cap** (PRD §6.6 acceptance criterion, P1)
+     - Currently no cap — `grantTriviaReward` in `PlayerContext.jsx:180` pays out indefinitely. Cap must persist across navigation and across sessions (today's earnings) — natural home is `PlayerContext` deriving "earned today" from `history`, with `grantTriviaReward` refusing payout once the cap is hit. UI shows remaining headroom on the "Earned Today" card and disables the answer buttons (or shows a "come back tomorrow" state) once capped.
+
+  2. **Persist `earnedToday` and `streak` outside component state** (P1)
+     - `Earn.jsx:22` keeps both in `useState`. Because `App.jsx:74` keys `<main>` on the page, the component remounts on every tab switch and the counters reset — visible UX bug. Move "earned today" derivation into `PlayerContext` (filter `history` to today's date). Streak: cosmetic at MVP per PRD, but should derive from consecutive-day-played dates in `history`, not be hardcoded to `5`.
+
+  3. **Expand trivia question pool to ~50 questions across 5 difficulty tiers** (PRD §6.6, P1)
+     - `src/data/trivia.js` currently has 8 entries. The "no repeat within 20 attempts" acceptance criterion is mathematically impossible at that size. Needs editorial work (likely Fabiola) plus a `difficulty` field on each entry. Schema-wise this is a CONTRACTS addition — propose: `{ id, q, opts[], correct, xp, reward, explain, difficulty: 1..5 }`.
+
+  4. **Fix copy drift: "Earn Money" → policy-compliant title** (CONTRACTS.md "Copy conventions", P2)
+     - `Earn.jsx:55` and `orinoco-ecosystem.jsx:870` both use `"Earn Money"`. CONTRACTS forbids "earn money". Prototype also drifts here — PRD wins on behavior, so the port should fix it. Suggested replacement: `"Earn"` (matches bottom-nav label) or `"Earn Rewards"`. Subtitle `"earn cash and XP"` is borderline — `"cash"` is in-app simulation currency, so likely acceptable, but worth a copy review.
+
+  5. **Replace hardcoded hex inline styles with theme tokens** (P3)
+     - `Earn.jsx:90-95` sets `#2ecc71` / `#e74c3c` inline, duplicating the `bg-green/15 border-green text-green` Tailwind classes already on the element. The inline `style` wins on specificity and locks the colors. Once design tokens land in `tailwind.config.js theme.extend` (see CONTRACTS "Design tokens" — currently TBD), this duplication will drift. Drop the inline block; let Tailwind classes drive.
+
+  6. **Optional: per-question history label uses question text** (P3)
+     - `Earn.jsx:30` passes `source: \`Trivia: ${shortQ(t.q)}\`` to history. Cleaner once questions have stable `id`s (see item 3) — switch to `id` or a short editorial slug so labels stay stable if a question text is revised.
+
+- **Action:** Orchestrator to triage, assign ORI-NNN IDs and priorities, and add to `BACKLOG.md`. This session will then claim them one at a time per the standard lifecycle. Not registering in `SESSIONS.md` yet — waiting for a real ORI-NNN to point at.
+- **Closed:** —

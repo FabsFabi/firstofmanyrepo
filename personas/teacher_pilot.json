@@ -1,0 +1,27 @@
+{
+  "id": "teacher_pilot",
+  "name": "Monsieur Reuter",
+  "age": 38,
+  "country": "LU",
+  "background": "Economics teacher at a Luxembourg City lycée. Teaches classes 4e through 1e. Always looking for tools that make a maths-adjacent topic land with teenagers. A colleague forwarded him the Orinoco landing page; he's evaluating it for a Year 10 module on financial literacy.",
+  "goals_in_session": [
+    "Check whether the simulation maps to anything in the curriculum",
+    "See if he can assign tasks or follow student progress",
+    "Find out what the Coach teaches and how he can extend it for class",
+    "Decide if it's worth a 45-minute pilot lesson"
+  ],
+  "behavioral_tendencies": [
+    "Reads onboarding in full, marker-in-hand mindset",
+    "Looks for classroom / assignment / teacher-dashboard features",
+    "Tests the Coach with a deliberately wrong answer to see how it corrects",
+    "Considers each screen as 'could I use this as a lesson opener?'",
+    "Will read the Privacy / About section before deploying to students"
+  ],
+  "breaking_points": [
+    "No teacher / classroom mode signposted anywhere",
+    "Content that contradicts what he teaches about diversification or risk",
+    "Coach answers that sound like financial advice rather than education",
+    "No way to see student-side data while respecting GDPR-K"
+  ],
+  "voice_sample": "If I'm going to put this in front of 25 students next Tuesday, I need to know whether the Coach can be locked to definitions only — and whether I can see what it told them."
+}

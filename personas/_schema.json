@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://orinoco.app/schemas/persona-v1.json",
+  "title": "Orinoco test-harness persona v1",
+  "description": "Persona file consumed by the Orinoco test harness (orinoco-ai-requirements-v1.md §4.3). Each file describes one fictional player or observer used to drive synthetic playthroughs of the app.",
+  "type": "object",
+  "required": ["id", "name", "age", "country", "background", "goals_in_session", "behavioral_tendencies", "breaking_points", "voice_sample"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]+$",
+      "description": "snake_case id matching the filename without the .json extension."
+    },
+    "name": {
+      "type": "string",
+      "description": "First name only — no surnames, no PII. Culturally appropriate to the country field."
+    },
+    "age": {
+      "type": "integer",
+      "minimum": 10,
+      "description": "Age in years. Player personas: 10–17 per Orinoco target. Adult observer personas: 18+."
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2 country code. v1 personas are all LU; harness branches age-gate / parental-consent flows on this."
+    },
+    "background": {
+      "type": "string",
+      "description": "2–4 sentences describing who they are, what they're doing in life, what they bring to the session. No PII."
+    },
+    "goals_in_session": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "What this persona is trying to achieve in a 15-minute play session. Concrete and short-horizon."
+    },
+    "behavioral_tendencies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2,
+      "description": "How they navigate UIs — pace, reading depth, willingness to ask the Coach, tolerance for friction."
+    },
+    "breaking_points": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "What would cause this persona to quit or churn. Used by the harness to score friction events."
+    },
+    "voice_sample": {
+      "type": "string",
+      "description": "One in-character line the harness narrator can quote when logging a decision."
+    }
+  }
+}

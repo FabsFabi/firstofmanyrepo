@@ -1,0 +1,127 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "back": "Volver",
+    "done": "Listo",
+    "loading": "Cargando…",
+    "yes": "Sí",
+    "no": "No",
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "signOut": "Cerrar sesión",
+    "email": "Correo",
+    "password": "Contraseña"
+  },
+  "boot": {
+    "loading": "CARGANDO ORINOCO"
+  },
+  "brand": {
+    "tagline": "CREA TU PRIMER FONDO"
+  },
+  "nav": {
+    "home": "Inicio",
+    "market": "Mercado",
+    "create": "Crear fondo",
+    "funds": "Mis fondos",
+    "bank": "Banco",
+    "earn": "Ganar"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Bienvenido de nuevo",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión…",
+      "switch": "¿Nuevo aquí? Crea una cuenta",
+      "switchLink": "Crear una cuenta"
+    },
+    "signUp": {
+      "title": "Crea tu cuenta",
+      "nameLabel": "¿Cómo deberíamos llamarte?",
+      "passwordHelper": "Al menos 8 caracteres.",
+      "dobLabel": "Fecha de nacimiento",
+      "dobHelper": "La usamos para adaptar la experiencia a tu edad.",
+      "parentEmailLabel": "Correo del padre o madre",
+      "parentEmailHelper": "Les enviaremos un mensaje para pedir permiso antes de que empieces.",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta…",
+      "switch": "¿Ya tienes una cuenta?",
+      "switchLink": "Iniciar sesión",
+      "pendingTitle": "Casi listo",
+      "pendingBody": "Necesitamos que tu padre o madre confirme antes de que empieces. Tu cuenta está marcada como pendiente.",
+      "pendingFootnote": "Una vez que den su consentimiento, vuelve a iniciar sesión y estarás listo. El enlace de confirmación se enviará a {{email}}.",
+      "pendingBack": "Volver al inicio de sesión"
+    },
+    "errors": {
+      "underMin": "Debes tener al menos 13 años para registrarte.",
+      "invalidDob": "Por favor, introduce una fecha de nacimiento válida.",
+      "needParent": "Añade el correo de tu padre o madre para que podamos pedir su permiso.",
+      "generic": "Algo salió mal."
+    }
+  },
+  "pendingConsent": {
+    "title": "Esperando la aprobación de un adulto",
+    "body": "Gracias por registrarte. Antes de crear tu primer fondo, necesitamos la autorización de un adulto.",
+    "footnote": "Enviamos un correo a la dirección que diste al registrarte. Cuando hagan clic en el enlace de confirmación, vuelve a iniciar sesión y todo estará listo."
+  },
+  "parentConsent": {
+    "title": "Consentimiento parental",
+    "submitting": "Confirmando…",
+    "approved": "Gracias por confirmar. Su hijo ya puede iniciar sesión en Orinoco y empezar a crear fondos.",
+    "approvedNote": "Orinoco es una simulación: no se invierte dinero real ni se recopila información de pago. Su hijo administra una cartera virtual para aprender cómo funcionan los fondos.",
+    "notFound": "No encontramos una solicitud pendiente para este enlace. Es posible que ya se haya aprobado o que haya caducado. Puede cerrar esta página.",
+    "missingToken": "Esta página se abre desde el enlace del correo que enviamos. Si llegó aquí directamente, abra el correo y haga clic en el enlace de confirmación."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Gestiona tu perfil y tu cuenta.",
+    "mockBanner": "MODO DE PRUEBA · los cambios no se conservan",
+    "profile": {
+      "section": "PERFIL",
+      "displayName": "NOMBRE A MOSTRAR",
+      "email": "CORREO",
+      "level": "NIVEL",
+      "parentConsent": "CONSENTIMIENTO PARENTAL"
+    },
+    "preferences": {
+      "section": "PREFERENCIAS",
+      "language": "IDIOMA",
+      "timezone": "ZONA HORARIA",
+      "detected": "Detectada: {{tz}}",
+      "weeklySummary": "Enviarme un resumen semanal por correo",
+      "weeklySummaryHelp": "Una vez por semana — el cambio en tu cartera, los logros obtenidos y una nueva recomendación de trivia. El envío aún no está activo."
+    },
+    "security": {
+      "section": "SEGURIDAD",
+      "changePassword": "Cambiar contraseña",
+      "newPassword": "NUEVA CONTRASEÑA",
+      "confirmPassword": "CONFIRMAR CONTRASEÑA",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+      "passwordUpdated": "Contraseña actualizada.",
+      "changeEmail": "Cambiar correo",
+      "newEmail": "NUEVO CORREO",
+      "emailChangePending": "Enviamos un enlace de confirmación a tu correo antiguo y al nuevo. Haz clic desde cualquiera de los dos para completar el cambio.",
+      "currentEmail": "Correo actual: {{email}}"
+    },
+    "account": {
+      "section": "CUENTA",
+      "exportData": "Exportar mis datos",
+      "exportingData": "Preparando tus datos…",
+      "exportFailed": "No se pudo exportar tus datos.",
+      "exportNote": "Prepararemos un archivo JSON con todo lo que tenemos sobre tu cuenta.",
+      "deleteAccount": "Eliminar mi cuenta",
+      "deleteWarningTitle": "⚠ Esto no se puede deshacer",
+      "deleteWarningBody": "Tu perfil, todos los fondos, las transacciones y los logros se eliminarán para siempre. Se cerrará tu sesión de inmediato.",
+      "deleteConfirm": "Sí, eliminar",
+      "deleting": "Eliminando…",
+      "mockOnlyHint": "En modo de prueba esto solo muestra un error — no hay nada que eliminar localmente."
+    }
+  },
+  "mockMode": {
+    "banner": "MODO DE PRUEBA · sin backend · el estado se reinicia al recargar",
+    "godSuffix": " · MODO ADMIN"
+  }
+}

@@ -3,6 +3,7 @@ import { formatPrice, STABLECOIN_IDS } from "../data/coins.js";
 import { COUNTRIES } from "../data/countries.js";
 import { usePlayer } from "../state/PlayerContext.jsx";
 import { useCoins } from "../hooks/useCoins.js";
+import { GOD_MODE } from "../lib/supabase.js";
 import { SectionTitle } from "../components/SectionTitle.jsx";
 import { Card } from "../components/Card.jsx";
 import { Tag } from "../components/Tag.jsx";
@@ -42,9 +43,11 @@ export function CreateFund({ onNavigate }) {
           title="Create a Fund"
           sub="First, choose where to register your fund."
         />
-        <div className="flex flex-col gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {COUNTRIES.map((c) => {
-            const locked = !c.unlocked;
+            // PRD §5 hard-blocks non-LU jurisdictions at MVP; GOD_MODE QA seed
+            // bypasses the gate so every tile is selectable for testing.
+            const locked = !c.unlocked && !GOD_MODE;
             return (
               <button
                 key={c.code}
@@ -115,7 +118,7 @@ export function CreateFund({ onNavigate }) {
         </div>
 
         <SectionTitle title="Choose your strategy" />
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <button
             onClick={() => setMode("balanced")}
             className="bg-card border rounded-[14px] p-4 text-left cursor-pointer transition-colors hover:border-line-hi"

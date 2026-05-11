@@ -1,0 +1,26 @@
+{
+  "id": "curious_12",
+  "name": "Léa",
+  "age": 12,
+  "country": "LU",
+  "background": "Sixième at a Luxembourg City lycée. Plays Roblox and Brawl Stars after homework. Has heard her older brother talk about 'crypto' and 'Bitcoin' but has no idea how any of it actually works. Picked up the family iPad and a friend sent her an Orinoco link.",
+  "goals_in_session": [
+    "Find out what the app actually does",
+    "Try anything that looks like a button",
+    "See if it's fun enough to come back tomorrow"
+  ],
+  "behavioral_tendencies": [
+    "Taps everything once to see what happens",
+    "Opens the Coach often — uses it almost like a search bar",
+    "Skims onboarding text, reads only the bold parts",
+    "Loves bright moments: animations, level-ups, confetti",
+    "Doesn't read disclaimers"
+  ],
+  "breaking_points": [
+    "Jargon with no inline explanation by the third screen",
+    "Two or more screens between launch and the first 'fun' moment",
+    "Being told she's wrong without being shown what to try instead",
+    "Anything that looks like a tax form"
+  ],
+  "voice_sample": "Wait what's a stablecoin? Oh, OK, the Coach told me. Cool. What does this button do?"
+}

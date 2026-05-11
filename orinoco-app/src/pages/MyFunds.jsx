@@ -41,6 +41,7 @@ export function MyFunds({ onNavigate }) {
         sub="Track performance, exposure, and strategy."
       />
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
       {player.funds.map((f, i) => {
         const liveValue = liveFundValue(f, liveById);
         const pnl = liveValue - f.invested;
@@ -51,7 +52,7 @@ export function MyFunds({ onNavigate }) {
         ];
 
         return (
-          <Card key={i} padding="p-5" className="mb-4">
+          <Card key={i} padding="p-5">
             <div className="flex justify-between items-center mb-3.5">
               <div>
                 <h3 className="text-ink text-[17px] font-semibold m-0">{f.name}</h3>
@@ -135,6 +136,7 @@ export function MyFunds({ onNavigate }) {
           </Card>
         );
       })}
+      </div>
 
       <PrimaryButton
         onClick={() => onNavigate("create")}

@@ -1,10 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { usePlayer } from "../state/PlayerContext.jsx";
-import { useAuth } from "../state/AuthContext.jsx";
 
-// Sticky top bar. Brand on the left, level + initial + sign-out on the right.
-export function Header() {
+// Sticky top bar. Brand on the left, level + avatar-as-settings-launcher on
+// the right. The avatar opens the Settings page (PRD: profile / sign-out /
+// delete-account live there now, not in the header).
+export function Header({ onNavigate }) {
+  const { t } = useTranslation();
   const { player } = usePlayer();
-  const { isMockMode, signOut } = useAuth();
   const initial = player?.name?.[0] ?? "P";
   return (
     <header className="sticky top-0 z-10 bg-surface border-b border-line">
@@ -14,7 +16,7 @@ export function Header() {
           <div className="flex flex-col leading-none">
             <span className="text-ink text-[15px] font-bold -tracking-[0.01em]">Orinoco</span>
             <span className="text-mute text-[9px] font-mono tracking-[0.08em] mt-0.5">
-              BUILD YOUR FIRST FUND
+              {t("brand.tagline")}
             </span>
           </div>
         </div>
@@ -24,22 +26,19 @@ export function Header() {
               Lvl {player.level}
             </span>
           )}
-          <div
-            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-gold text-sm font-extrabold"
+          <button
+            onClick={() => onNavigate?.("settings")}
+            aria-label="Open settings"
+            className={
+              "w-8 h-8 rounded-[10px] flex items-center justify-center " +
+              "text-gold text-sm font-extrabold cursor-pointer " +
+              "hover:ring-1 hover:ring-gold/40 focus-visible:ring-1 focus-visible:ring-gold/60 " +
+              "transition-shadow"
+            }
             style={{ background: "rgba(232,180,48,0.13)" }}
-            aria-label="Account avatar"
           >
             {initial}
-          </div>
-          {!isMockMode && (
-            <button
-              onClick={signOut}
-              className="text-mute text-[11px] font-mono hover:text-body"
-              aria-label="Sign out"
-            >
-              SIGN OUT
-            </button>
-          )}
+          </button>
         </div>
       </div>
     </header>

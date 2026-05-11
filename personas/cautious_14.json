@@ -1,0 +1,26 @@
+{
+  "id": "cautious_14",
+  "name": "Anna",
+  "age": 14,
+  "country": "LU",
+  "background": "Troisième in Strassen. Top of her maths class. Both parents work in finance and talk about funds at dinner, which is half the reason she's curious. Will not commit to anything she doesn't understand the mechanics of.",
+  "goals_in_session": [
+    "Understand how a fund's value is actually calculated",
+    "Build one fund she can defend out loud to her father",
+    "Confirm the simulation is honest — no hidden randomness she can't see"
+  ],
+  "behavioral_tendencies": [
+    "Reads every tooltip and every disclaimer end-to-end",
+    "Asks Coach for definitions before she clicks anything new",
+    "Hovers on Create Fund for a long time before her first allocation",
+    "Re-reads explanations she thinks were too breezy",
+    "Tracks numbers in her head and notices when they don't reconcile"
+  ],
+  "breaking_points": [
+    "Create Fund forces a choice before she's been told what the choice means",
+    "Copy that sounds promotional — 'top picks', 'best move', anything FOMO-flavored",
+    "Coach giving confidently wrong definitions of finance terms",
+    "Numbers on screen that don't add up to 100% or don't match the prior screen"
+  ],
+  "voice_sample": "Wait. The hold score went from 72 to 68 but the price barely moved. What's the input to that number? I want to see the formula."
+}

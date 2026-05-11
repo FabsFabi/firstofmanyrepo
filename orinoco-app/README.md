@@ -45,6 +45,29 @@ npm run dev      # http://localhost:5173
 You'll see a thin "MOCK MODE" banner at the top of the app. Everything works,
 nothing persists.
 
+### God-mode seed (QA only)
+
+Until the level-up engine ships, the default mock seed is locked at Lvl 3 — so
+Singapore / UAE / Switzerland / Germany / US jurisdictions, and the Fund
+Associate / Portfolio Manager / Fund Director career tiers, can't be reached
+by clicking through the UI. Set the dev-only flag below to swap in a maxed
+seed (Lvl 99, €100k cash, one fund per jurisdiction, every career tier
+unlocked, and `parentConsentStatus: "not_required"`):
+
+```bash
+# .env.local
+VITE_GOD_MODE=true
+```
+
+The banner appends `· GOD MODE` so it's obvious the app is in QA mode.
+
+Constraints:
+- MOCK_MODE only. The flag is a no-op when Supabase is wired — `loadPlayer()`
+  always reads from Postgres, and there's no admin role in the schema. Admin
+  seeding in WIRED MODE is a separate task.
+- Don't ship `VITE_GOD_MODE=true` to production builds. The README's
+  `.env.example` defaults it to `false`.
+
 ## Full setup (WIRED MODE)
 
 ### 1. Create the Supabase project
@@ -78,21 +101,33 @@ supabase link --project-ref <your-ref>
 supabase db push
 ```
 
-### 3. Deploy the AI Coach edge function
+### 3. Deploy the edge functions
 
 ```bash
+# AI Fund Coach (needs an Anthropic key).
 supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 supabase functions deploy coach
+
+# Account deletion (no secrets — uses the runtime's auto-provided service role).
+supabase functions deploy delete-account
+
+# Data export (no secrets — runs as the user via their JWT, RLS scopes rows).
+supabase functions deploy export-data
 ```
 
 Get an Anthropic API key from [console.anthropic.com](https://console.anthropic.com).
 The key NEVER lives in the frontend — it stays as a Supabase secret read only by
-the edge function.
+the `coach` function.
 
-The function uses **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) with prompt
-caching on the system prompt — cheapest model that still produces a fluent
-plain-English read. At MVP volumes the cost should be well under 1 cent per coach
-request.
+The `coach` function uses **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`)
+with prompt caching on the system prompt — cheapest model that still produces a
+fluent plain-English read. At MVP volumes the cost should be well under 1 cent
+per coach request.
+
+The `delete-account` function calls `auth.admin.deleteUser()` using the service
+role. The DB cascade chain (profiles → funds → holdings/transactions/etc., all
+`ON DELETE CASCADE`) tears down the user's data automatically — see the
+[initial migration](supabase/migrations/20260511000000_initial_schema.sql).
 
 ### 4. Configure auth
 
@@ -137,7 +172,10 @@ orinoco-app/
 ├─ supabase/
 │  ├─ config.toml                   Supabase CLI config
 │  ├─ migrations/                   schema → applied via SQL editor or `db push`
-│  └─ functions/coach/              AI Coach edge function (Deno)
+│  └─ functions/
+│     ├─ coach/                     AI Coach edge function (Deno + Anthropic SDK)
+│     ├─ delete-account/            GDPR right-to-deletion (auth.admin.deleteUser)
+│     └─ export-data/               GDPR right-of-access (per-user JSON export)
 └─ src/
    ├─ main.jsx                      Auth + Player providers
    ├─ App.jsx                       auth gate + layout + page routing
@@ -165,6 +203,7 @@ orinoco-app/
       ├─ MyFunds.jsx                §6.4  (per-fund "Ask Coach" button)
       ├─ Bank.jsx                   §6.5  (career ladder + auto-invest)
       ├─ Earn.jsx                   §6.6  (trivia)
+      ├─ Settings.jsx               profile + sign-out + account deletion
       └─ auth/
          ├─ SignIn.jsx
          ├─ SignUp.jsx              age gate at form level
@@ -181,6 +220,27 @@ orinoco-app/
   is the one stub left (see §5 above).
 - **AI Fund Coach Layer 1** — edge function with prompt caching + safety filter;
   client service; bottom-sheet modal accessible from each MyFunds card.
+- **Settings page** — reached from the Header avatar. Six sections:
+  - **Profile** — display-name editing (writes through to `profiles.name`),
+    email, level + job, parental-consent status (when applicable).
+  - **Preferences** — language (EN / FR / DE / LB / ES), timezone (curated
+    EU-heavy list + auto-detect), weekly-summary opt-in (flag captured; email
+    delivery is a future task).
+  - **Security** — change password (Supabase `updateUser({ password })`),
+    change email (sends a confirmation link to old + new addresses).
+  - **Account** — export my data (downloads a JSON via the `export-data` edge
+    function — PRD §8.4 GDPR right-of-access), sign out, delete account.
+    Deletion calls the `delete-account` edge function which
+    `auth.admin.deleteUser()`s the user — cascade chain removes every domain
+    row in a single transaction (PRD §8.4 GDPR right-to-deletion).
+  - **Parental controls** — placeholder until Phase 2 parent dashboard ships.
+  - **About** — version, simulation disclaimer.
+- **Internationalisation** — `i18next` + `react-i18next`. Five locales bundled:
+  EN (default), FR, DE, LB (Lëtzebuergesch), ES. Chrome (Header, BottomNav,
+  banners, Boot, Settings) is fully translated; per-page editorial copy (coin
+  descriptions, country descriptions, trivia text) stays English for now and
+  will be translated separately. Locale persists to `localStorage` and (when
+  wired) to `profiles.language` so two devices stay in sync.
 - **Live market data** — CoinGecko `/coins/markets` poll every 60s (PRD §6.2),
   with sparkline + 24h change. Falls back to the static `src/data/coins.js`
   snapshot if the API is unreachable. Dashboard portfolio value and per-fund

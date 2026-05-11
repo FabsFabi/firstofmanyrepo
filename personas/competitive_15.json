@@ -1,0 +1,26 @@
+{
+  "id": "competitive_15",
+  "name": "Tom",
+  "age": 15,
+  "country": "LU",
+  "background": "Quatrième in Esch-sur-Alzette. Plays FIFA Ultimate Team and Valorant ranked. School is fine but boring; he gets his dopamine from leaderboards. Heard about Orinoco from a Discord friend who showed off a top-3 rank screenshot.",
+  "goals_in_session": [
+    "Get on the leaderboard, top 3 if possible",
+    "Beat at least one of the AI rivals visibly",
+    "Find the fastest way to climb"
+  ],
+  "behavioral_tendencies": [
+    "Skips every tutorial screen with a long-press on 'Continue'",
+    "Beelines to the leaderboard from the first home screen",
+    "Takes the highest-volatility option on offer — Yannick-style allocations",
+    "Treats rebalance as a button to spam after every market tick",
+    "Will ignore Coach until something breaks his streak"
+  ],
+  "breaking_points": [
+    "Leaderboard not visible within 60 seconds of launch",
+    "Cannot see his rank relative to the AI rivals on the same screen",
+    "Caps or cooldowns that block him from re-attempting fast",
+    "Coach lecturing him after a loss instead of showing the leaderboard delta"
+  ],
+  "voice_sample": "Where's the rank screen. OK I'm fifteenth. Watch — I'm going all-in on the top mover and I'll be third by end of day."
+}

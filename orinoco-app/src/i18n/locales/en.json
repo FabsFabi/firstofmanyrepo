@@ -1,0 +1,127 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "back": "Back",
+    "done": "Done",
+    "loading": "Loading…",
+    "yes": "Yes",
+    "no": "No",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password"
+  },
+  "boot": {
+    "loading": "LOADING ORINOCO"
+  },
+  "brand": {
+    "tagline": "BUILD YOUR FIRST FUND"
+  },
+  "nav": {
+    "home": "Home",
+    "market": "Market",
+    "create": "Create Fund",
+    "funds": "My Funds",
+    "bank": "Bank",
+    "earn": "Earn"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Welcome back",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "switch": "New here? Create an account",
+      "switchLink": "Create an account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "nameLabel": "What should we call you?",
+      "passwordHelper": "At least 8 characters.",
+      "dobLabel": "Date of birth",
+      "dobHelper": "We use this to keep the experience age-appropriate.",
+      "parentEmailLabel": "Parent's email",
+      "parentEmailHelper": "We'll email them to ask for permission before you can start.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "switch": "Already have an account?",
+      "switchLink": "Sign in",
+      "pendingTitle": "Almost done",
+      "pendingBody": "We need your parent to confirm before you can start. We've flagged your account as pending.",
+      "pendingFootnote": "Once your parent gives consent, sign in and you'll be good to go. They can do this from the email link we'll send to {{email}}.",
+      "pendingBack": "Back to sign-in"
+    },
+    "errors": {
+      "underMin": "You need to be at least 13 to sign up.",
+      "invalidDob": "Please enter a valid date of birth.",
+      "needParent": "Please add your parent's email so we can ask for their permission.",
+      "generic": "Something went wrong."
+    }
+  },
+  "pendingConsent": {
+    "title": "Waiting for parental approval",
+    "body": "Thanks for signing up. Before you can build your first fund, we need a grown-up to give the green light.",
+    "footnote": "We've emailed the address you gave us at sign-up. Once they click the link to confirm, sign in again and you'll be ready to go."
+  },
+  "parentConsent": {
+    "title": "Parental consent",
+    "submitting": "Confirming…",
+    "approved": "Thanks for confirming. Your child can now sign in to Orinoco and start building funds.",
+    "approvedNote": "Orinoco is a simulation — no real money is ever invested and no payment information is collected. They build a portfolio with virtual cash to learn how funds work.",
+    "notFound": "We couldn't find a pending request for this link. It may have already been approved, or the link may have expired. You can close this page.",
+    "missingToken": "This page is opened via the link in the email we sent. If you arrived here directly, please open the email and click the confirmation link."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile and account.",
+    "mockBanner": "MOCK MODE · profile + account changes don't persist",
+    "profile": {
+      "section": "PROFILE",
+      "displayName": "DISPLAY NAME",
+      "email": "EMAIL",
+      "level": "LEVEL",
+      "parentConsent": "PARENTAL CONSENT"
+    },
+    "preferences": {
+      "section": "PREFERENCES",
+      "language": "LANGUAGE",
+      "timezone": "TIMEZONE",
+      "detected": "Detected: {{tz}}",
+      "weeklySummary": "Email me a weekly summary",
+      "weeklySummaryHelp": "Once a week — your portfolio change, badges earned, and a new trivia recommendation. Delivery is not yet wired."
+    },
+    "security": {
+      "section": "SECURITY",
+      "changePassword": "Change password",
+      "newPassword": "NEW PASSWORD",
+      "confirmPassword": "CONFIRM PASSWORD",
+      "passwordMismatch": "Passwords don't match.",
+      "passwordTooShort": "Password must be at least 8 characters.",
+      "passwordUpdated": "Password updated.",
+      "changeEmail": "Change email",
+      "newEmail": "NEW EMAIL",
+      "emailChangePending": "We've sent a confirmation link to both your old and new addresses. Click it from either inbox to complete the change.",
+      "currentEmail": "Current email: {{email}}"
+    },
+    "account": {
+      "section": "ACCOUNT",
+      "exportData": "Export my data",
+      "exportingData": "Preparing your data…",
+      "exportFailed": "Could not export your data.",
+      "exportNote": "We'll prepare a JSON file with everything we hold about your account.",
+      "deleteAccount": "Delete my account",
+      "deleteWarningTitle": "⚠ This cannot be undone",
+      "deleteWarningBody": "Your profile, all funds, transactions, and earned badges will be permanently deleted. You'll be signed out immediately.",
+      "deleteConfirm": "Yes, delete",
+      "deleting": "Deleting…",
+      "mockOnlyHint": "In mock mode this just shows an error — there's nothing to delete locally."
+    }
+  },
+  "mockMode": {
+    "banner": "MOCK MODE · no backend wired · state resets on reload",
+    "godSuffix": " · GOD MODE"
+  }
+}

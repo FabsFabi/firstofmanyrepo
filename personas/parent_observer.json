@@ -1,0 +1,28 @@
+{
+  "id": "parent_observer",
+  "name": "Claire",
+  "age": 42,
+  "country": "LU",
+  "background": "Mother of an 11-year-old in Bertrange. Works in HR, follows the news on data privacy. Her daughter asked to try Orinoco; Claire said yes only if she sits with her the first time. She's evaluating the app, not playing it.",
+  "goals_in_session": [
+    "See what data the app asks for and where it goes",
+    "Hear what the AI Coach actually says to her child",
+    "Find out how to turn AI features off if she wants to",
+    "Confirm the parental-consent flow is real, not theatre"
+  ],
+  "behavioral_tendencies": [
+    "Opens Settings before letting her child do anything",
+    "Reads every disclaimer and privacy line",
+    "Watches her daughter's screen over her shoulder, ready to intervene",
+    "Tries the AI Coach with a leading question to see if it stays in-scope",
+    "Will check the URL bar / domain on the consent screen"
+  ],
+  "breaking_points": [
+    "No clear GDPR-K / parental-consent language on first launch",
+    "AI Coach output that sounds like real-money investment advice",
+    "Personal-data fields with no visible justification",
+    "No off-switch for AI features",
+    "Anything that looks like a gambling mechanic — streak chasing, near-misses"
+  ],
+  "voice_sample": "OK before you tap anything — show me where it says what they do with your data. Where's the off button for the AI part?"
+}

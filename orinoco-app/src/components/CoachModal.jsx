@@ -38,13 +38,24 @@ export function CoachModal({ fund, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-[2px] md:p-6"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-phone bg-card border-t border-line-hi rounded-t-[18px] px-5 pt-5 pb-7 max-h-[80vh] overflow-y-auto"
-        style={{ paddingBottom: "max(1.75rem, env(safe-area-inset-bottom))" }}
+        className={
+          "w-full max-w-phone md:max-w-lg bg-card " +
+          "border-t md:border border-line-hi " +
+          "rounded-t-[18px] md:rounded-2xl " +
+          "px-5 pt-5 pb-7 " +
+          "max-h-[80vh] md:max-h-[75vh] overflow-y-auto " +
+          "md:shadow-2xl"
+        }
+        style={{
+          // Honour iOS safe-area on mobile bottom sheets; the value is ~0 on desktop
+          // so it falls back to the 1.75rem floor — which matches `pb-7`.
+          paddingBottom: "max(1.75rem, env(safe-area-inset-bottom))",
+        }}
       >
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-2.5">

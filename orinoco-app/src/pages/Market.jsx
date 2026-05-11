@@ -33,7 +33,7 @@ export function Market() {
 
       <LiveTag isLive={isLive} lastUpdated={lastUpdated} error={error} />
 
-      <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {coins.map((c) => {
           const spark = c.sparkline ?? genSparkline(c.price, c.change);
           const up = c.change >= 0;

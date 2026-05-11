@@ -27,3 +27,9 @@ enabled = false
 
 [functions.coach]
 verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.export-data]
+verify_jwt = true

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Header } from "./components/Header.jsx";
 import { BottomNav } from "./components/BottomNav.jsx";
 import { MockModeBanner } from "./components/MockModeBanner.jsx";
@@ -10,6 +11,7 @@ import { CreateFund } from "./pages/CreateFund.jsx";
 import { MyFunds } from "./pages/MyFunds.jsx";
 import { Bank } from "./pages/Bank.jsx";
 import { Earn } from "./pages/Earn.jsx";
+import { Settings } from "./pages/Settings.jsx";
 import { SignIn } from "./pages/auth/SignIn.jsx";
 import { SignUp } from "./pages/auth/SignUp.jsx";
 import { PendingConsent } from "./pages/auth/PendingConsent.jsx";
@@ -67,9 +69,13 @@ function AuthedApp() {
 function MainApp() {
   const [page, setPage] = useState("dashboard");
   const Page = PAGES[page] ?? Dashboard;
+  // Settings isn't a primary destination — it's reachable from the Header
+  // avatar but doesn't get a slot in the bottom nav. While on Settings, no
+  // tab highlights.
+  const navPage = page === "settings" ? null : page;
   return (
     <>
-      <Header />
+      <Header onNavigate={setPage} />
       <main
         key={page}
         className="flex-1 px-4 pt-5 overflow-auto"
@@ -77,12 +83,13 @@ function MainApp() {
       >
         <Page onNavigate={setPage} />
       </main>
-      <BottomNav page={page} onNavigate={setPage} />
+      <BottomNav page={navPage} onNavigate={setPage} />
     </>
   );
 }
 
 function Boot() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-night flex flex-col items-center justify-center gap-3">
       <div
@@ -90,7 +97,7 @@ function Boot() {
         style={{ animation: "pulse 1.2s ease-in-out infinite" }}
       />
       <div className="text-mute text-[13px] font-mono tracking-[0.08em]">
-        LOADING ORINOCO
+        {t("boot.loading")}
       </div>
       <style>{`@keyframes pulse { 0%,100% { opacity:0.3; transform:scale(0.9); } 50% { opacity:1; transform:scale(1.1); } }`}</style>
     </div>
@@ -104,4 +111,5 @@ const PAGES = {
   funds: MyFunds,
   bank: Bank,
   earn: Earn,
+  settings: Settings,
 };

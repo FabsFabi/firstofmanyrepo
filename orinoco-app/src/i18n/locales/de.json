@@ -1,0 +1,127 @@
+{
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "back": "Zurück",
+    "done": "Fertig",
+    "loading": "Wird geladen…",
+    "yes": "Ja",
+    "no": "Nein",
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "signOut": "Abmelden",
+    "email": "E-Mail",
+    "password": "Passwort"
+  },
+  "boot": {
+    "loading": "ORINOCO WIRD GELADEN"
+  },
+  "brand": {
+    "tagline": "ERSTELLE DEINEN ERSTEN FONDS"
+  },
+  "nav": {
+    "home": "Start",
+    "market": "Markt",
+    "create": "Fonds erstellen",
+    "funds": "Meine Fonds",
+    "bank": "Bank",
+    "earn": "Verdienen"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Willkommen zurück",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft…",
+      "switch": "Neu hier? Konto erstellen",
+      "switchLink": "Konto erstellen"
+    },
+    "signUp": {
+      "title": "Konto erstellen",
+      "nameLabel": "Wie sollen wir dich nennen?",
+      "passwordHelper": "Mindestens 8 Zeichen.",
+      "dobLabel": "Geburtsdatum",
+      "dobHelper": "Damit passen wir die Erfahrung an dein Alter an.",
+      "parentEmailLabel": "E-Mail der Eltern",
+      "parentEmailHelper": "Wir bitten sie per E-Mail um Erlaubnis, bevor du starten kannst.",
+      "submit": "Konto erstellen",
+      "submitting": "Konto wird erstellt…",
+      "switch": "Schon ein Konto?",
+      "switchLink": "Anmelden",
+      "pendingTitle": "Fast geschafft",
+      "pendingBody": "Ein Elternteil muss zustimmen, bevor du loslegen kannst. Dein Konto steht auf ausstehend.",
+      "pendingFootnote": "Sobald deine Eltern zustimmen, melde dich an und es kann losgehen. Der Bestätigungslink geht an {{email}}.",
+      "pendingBack": "Zurück zur Anmeldung"
+    },
+    "errors": {
+      "underMin": "Du musst mindestens 13 Jahre alt sein, um dich zu registrieren.",
+      "invalidDob": "Bitte gib ein gültiges Geburtsdatum ein.",
+      "needParent": "Bitte gib die E-Mail eines Elternteils an, damit wir um Erlaubnis fragen können.",
+      "generic": "Etwas ist schiefgelaufen."
+    }
+  },
+  "pendingConsent": {
+    "title": "Warten auf die Zustimmung der Eltern",
+    "body": "Danke für deine Registrierung. Bevor du deinen ersten Fonds erstellst, brauchen wir die Zustimmung eines Erwachsenen.",
+    "footnote": "Wir haben eine E-Mail an die bei der Anmeldung angegebene Adresse geschickt. Sobald sie auf den Bestätigungslink klicken, kannst du dich erneut anmelden."
+  },
+  "parentConsent": {
+    "title": "Elternzustimmung",
+    "submitting": "Bestätigung…",
+    "approved": "Danke für die Bestätigung. Ihr Kind kann sich jetzt bei Orinoco anmelden und Fonds erstellen.",
+    "approvedNote": "Orinoco ist eine Simulation — es wird kein echtes Geld investiert und es werden keine Zahlungsinformationen erhoben. Ihr Kind baut ein virtuelles Portfolio auf, um zu lernen, wie Fonds funktionieren.",
+    "notFound": "Für diesen Link wurde keine offene Anfrage gefunden. Sie wurde möglicherweise bereits genehmigt oder ist abgelaufen. Sie können diese Seite schließen.",
+    "missingToken": "Diese Seite wird über den Link in der E-Mail geöffnet. Falls Sie direkt hier gelandet sind, öffnen Sie bitte die E-Mail und klicken Sie auf den Bestätigungslink."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Verwalte dein Profil und Konto.",
+    "mockBanner": "MOCK-MODUS · Änderungen werden nicht gespeichert",
+    "profile": {
+      "section": "PROFIL",
+      "displayName": "ANZEIGENAME",
+      "email": "E-MAIL",
+      "level": "LEVEL",
+      "parentConsent": "ELTERNZUSTIMMUNG"
+    },
+    "preferences": {
+      "section": "EINSTELLUNGEN",
+      "language": "SPRACHE",
+      "timezone": "ZEITZONE",
+      "detected": "Erkannt: {{tz}}",
+      "weeklySummary": "Wöchentliche Zusammenfassung per E-Mail",
+      "weeklySummaryHelp": "Einmal pro Woche — Veränderung deines Portfolios, verdiente Badges und eine neue Quiz-Empfehlung. Der Versand ist noch nicht aktiv."
+    },
+    "security": {
+      "section": "SICHERHEIT",
+      "changePassword": "Passwort ändern",
+      "newPassword": "NEUES PASSWORT",
+      "confirmPassword": "PASSWORT BESTÄTIGEN",
+      "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+      "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+      "passwordUpdated": "Passwort aktualisiert.",
+      "changeEmail": "E-Mail ändern",
+      "newEmail": "NEUE E-MAIL",
+      "emailChangePending": "Wir haben einen Bestätigungslink an deine alte und neue Adresse gesendet. Klicke ihn aus einem der Postfächer an, um die Änderung abzuschließen.",
+      "currentEmail": "Aktuelle E-Mail: {{email}}"
+    },
+    "account": {
+      "section": "KONTO",
+      "exportData": "Meine Daten exportieren",
+      "exportingData": "Deine Daten werden vorbereitet…",
+      "exportFailed": "Export fehlgeschlagen.",
+      "exportNote": "Wir erstellen eine JSON-Datei mit allem, was wir über dein Konto wissen.",
+      "deleteAccount": "Konto löschen",
+      "deleteWarningTitle": "⚠ Dies kann nicht rückgängig gemacht werden",
+      "deleteWarningBody": "Dein Profil, alle Fonds, Transaktionen und Badges werden dauerhaft gelöscht. Du wirst sofort abgemeldet.",
+      "deleteConfirm": "Ja, löschen",
+      "deleting": "Wird gelöscht…",
+      "mockOnlyHint": "Im Mock-Modus erscheint nur eine Fehlermeldung — es gibt nichts lokal zu löschen."
+    }
+  },
+  "mockMode": {
+    "banner": "MOCK-MODUS · kein Backend · Zustand wird beim Neuladen zurückgesetzt",
+    "godSuffix": " · ADMIN-MODUS"
+  }
+}

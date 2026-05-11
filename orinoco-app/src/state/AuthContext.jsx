@@ -92,6 +92,30 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut();
   }, []);
 
+  // Change the password of the currently-signed-in user.
+  // Supabase requires no current-password re-auth here because the user is
+  // already signed in. Caller (Settings) enforces the min-length + confirm.
+  const changePassword = useCallback(async (newPassword) => {
+    if (MOCK_MODE) {
+      return { ok: false, error: "Password change requires Supabase to be wired." };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  }, []);
+
+  // Initiate an email change. Supabase sends a confirmation link to both the
+  // old AND new addresses; the change completes when the user clicks either.
+  // Until then `auth.users.email` keeps the old value.
+  const changeEmail = useCallback(async (newEmail) => {
+    if (MOCK_MODE) {
+      return { ok: false, error: "Email change requires Supabase to be wired." };
+    }
+    const { error } = await supabase.auth.updateUser({ email: newEmail });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  }, []);
+
   const value = useMemo(
     () => ({
       session,
@@ -101,8 +125,10 @@ export function AuthProvider({ children }) {
       signUp,
       signIn,
       signOut,
+      changePassword,
+      changeEmail,
     }),
-    [session, loading, signUp, signIn, signOut],
+    [session, loading, signUp, signIn, signOut, changePassword, changeEmail],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,0 +1,127 @@
+{
+  "common": {
+    "save": "Späicheren",
+    "cancel": "Annuléieren",
+    "edit": "Änneren",
+    "delete": "Läschen",
+    "back": "Zréck",
+    "done": "Fäerdeg",
+    "loading": "Lued…",
+    "yes": "Jo",
+    "no": "Nee",
+    "signIn": "Aloggen",
+    "signUp": "Konto erstellen",
+    "signOut": "Ofmellen",
+    "email": "E-Mail",
+    "password": "Passwuert"
+  },
+  "boot": {
+    "loading": "ORINOCO LIEDT"
+  },
+  "brand": {
+    "tagline": "BAU DÄIN ÉISCHTE FONG"
+  },
+  "nav": {
+    "home": "Doheem",
+    "market": "Maart",
+    "create": "Fong erstellen",
+    "funds": "Meng Fongen",
+    "bank": "Bank",
+    "earn": "Verdéngen"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Wëllkomm zréck",
+      "submit": "Aloggen",
+      "submitting": "Loggen un…",
+      "switch": "Nei hei? Erstell e Konto",
+      "switchLink": "E Konto erstellen"
+    },
+    "signUp": {
+      "title": "Erstell däi Konto",
+      "nameLabel": "Wéi solle mir dech nennen?",
+      "passwordHelper": "Mindestens 8 Zeechen.",
+      "dobLabel": "Gebuertsdatum",
+      "dobHelper": "Mir benotze dat fir d'App un däin Alter unzepassen.",
+      "parentEmailLabel": "E-Mail vum Elterendeel",
+      "parentEmailHelper": "Mir froen si per E-Mail no der Erlabnes éiers du ufänks.",
+      "submit": "Konto erstellen",
+      "submitting": "Konto gëtt erstallt…",
+      "switch": "Hues du schonn e Konto?",
+      "switchLink": "Aloggen",
+      "pendingTitle": "Bal fäerdeg",
+      "pendingBody": "Mir brauchen d'Zoustëmmung vun engem Elterendeel éiers du ufänks. Däi Konto ass am Moment a Waardestatus.",
+      "pendingFootnote": "Soubal däin Elterendeel zoustëmmt, logg dech erëm un. De Bestätegungslink geet op {{email}}.",
+      "pendingBack": "Zréck zum Aloggen"
+    },
+    "errors": {
+      "underMin": "Du muss mindestens 13 Joer al sinn, fir dech anzeschreiwen.",
+      "invalidDob": "Gëff w.e.g. e gëltegt Gebuertsdatum un.",
+      "needParent": "Gëff w.e.g. d'E-Mail vun engem Elterendeel un, fir datt mir no der Erlabnes froe kënnen.",
+      "generic": "Eppes ass schif gaangen."
+    }
+  },
+  "pendingConsent": {
+    "title": "Op d'Zoustëmmung vun den Eltere waarden",
+    "body": "Merci fir d'Aschreiwen. Éier s du däin éischte Fong erstells, brauche mir d'Zoustëmmung vun engem Erwuessenen.",
+    "footnote": "Mir hunn eng E-Mail un déi bei der Aschreiwung uginn Adress geschéckt. Soubal si op de Bestätegungslink klicken, kanns du dech erëm aloggen."
+  },
+  "parentConsent": {
+    "title": "Eltere-Zoustëmmung",
+    "submitting": "Gëtt bestätegt…",
+    "approved": "Merci fir d'Bestätegung. Äert Kand kann sech elo bei Orinoco aloggen an Fongen erstellen.",
+    "approvedNote": "Orinoco ass eng Simulatioun — et gëtt kee richtegt Geld investéiert a keng Bezuelinformatioune gesammelt. Är Kand baut e virtuellt Portfolio fir ze léieren wéi Fonge funktionéieren.",
+    "notFound": "Mir hu keng oppen Demande fir dëse Link fonnt. Hien ass vläicht scho geneemegt oder ofgelaf. Du kanns dës Säit zoumaachen.",
+    "missingToken": "Dës Säit gëtt iwwer de Link an der E-Mail opgemaach. Wann s du direkt hei gelant bass, maach w.e.g. d'E-Mail op a klick op de Bestätegungslink."
+  },
+  "settings": {
+    "title": "Astellungen",
+    "subtitle": "Verwalt däi Profil an däi Konto.",
+    "mockBanner": "MOCK-MODUS · Ännerungen ginn net gespäichert",
+    "profile": {
+      "section": "PROFIL",
+      "displayName": "USERNUMM",
+      "email": "E-MAIL",
+      "level": "LEVEL",
+      "parentConsent": "ELTERE-ZOUSTËMMUNG"
+    },
+    "preferences": {
+      "section": "VIRLIFTEN",
+      "language": "SPROOCH",
+      "timezone": "ZÄITZON",
+      "detected": "Erkannt: {{tz}}",
+      "weeklySummary": "Wëllechtlech Resumé per E-Mail",
+      "weeklySummaryHelp": "Eemol pro Woch — Ännerung vun dengem Portfolio, verdéngte Badge an eng nei Quiz-Empfehlung. De Versand ass nach net aktiv."
+    },
+    "security": {
+      "section": "SÉCURITÉIT",
+      "changePassword": "Passwuert änneren",
+      "newPassword": "NEIT PASSWUERT",
+      "confirmPassword": "PASSWUERT BESTÄTEGEN",
+      "passwordMismatch": "D'Passwierder passen net zesummen.",
+      "passwordTooShort": "D'Passwuert muss mindestens 8 Zeechen laang sinn.",
+      "passwordUpdated": "Passwuert geännert.",
+      "changeEmail": "E-Mail änneren",
+      "newEmail": "NEI E-MAIL",
+      "emailChangePending": "Mir hunn e Bestätegungslink op deng al an nei Adress geschéckt. Klick e vun engem vun de Postfächer un, fir d'Ännerung ofzeschléissen.",
+      "currentEmail": "Aktuell E-Mail: {{email}}"
+    },
+    "account": {
+      "section": "KONTO",
+      "exportData": "Meng Daten exportéieren",
+      "exportingData": "Deng Daten ginn virbereet…",
+      "exportFailed": "Export huet net geklappt.",
+      "exportNote": "Mir preparéieren eng JSON-Datei mat allem wat mir iwwer däi Konto wëssen.",
+      "deleteAccount": "Mäi Konto läschen",
+      "deleteWarningTitle": "⚠ Dëst kann net réckgängeg gemaach ginn",
+      "deleteWarningBody": "Däi Profil, all Fongen, Transaktiounen a verdéngte Badge ginn fir ëmmer geläscht. Du gëss direkt ofgemellt.",
+      "deleteConfirm": "Jo, läschen",
+      "deleting": "Gëtt geläscht…",
+      "mockOnlyHint": "Am Mock-Modus weist dëst nëmmen e Feeler — et gëtt lokal näischt ze läschen."
+    }
+  },
+  "mockMode": {
+    "banner": "MOCK-MODUS · kee Backend · Zoustand gëtt beim Nei-Lueden zréckgesat",
+    "godSuffix": " · ADMIN-MODUS"
+  }
+}

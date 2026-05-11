@@ -1,10 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { NAV_ITEMS } from "../data/navigation.js";
 import { LAYOUT_WIDTH } from "../layout.js";
 
 // Six-tab bottom nav (PRD §6).
-// Active tab is gold; inactive tabs are muted. The label font is monospace to match
-// the prototype's "instrument-panel" feel.
+// Active tab is gold; inactive tabs are muted. Labels run through i18n so the
+// nav reads correctly in EN/FR/DE/LB/ES (PRD launch markets).
 export function BottomNav({ page, onNavigate }) {
+  const { t } = useTranslation();
   return (
     <nav
       className={
@@ -34,11 +36,17 @@ export function BottomNav({ page, onNavigate }) {
                 (active ? "font-bold" : "font-normal")
               }
             >
-              {n.label}
+              {t(`nav.${navKey(n.id)}`)}
             </span>
           </button>
         );
       })}
     </nav>
   );
+}
+
+// Internal page ids → i18n nav keys. The page id "dashboard" maps to the
+// nav.home translation, not nav.dashboard — keep this mapping local.
+function navKey(id) {
+  return id === "dashboard" ? "home" : id;
 }

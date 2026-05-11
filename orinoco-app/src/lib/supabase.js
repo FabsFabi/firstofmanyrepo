@@ -9,6 +9,13 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const MOCK_MODE = !url || !anonKey;
 
+// QA-only "god mode" seed flag — set VITE_GOD_MODE=true in .env.local to swap
+// the in-memory player for a maxed-out tester profile (Lvl 99, every
+// jurisdiction unlocked, every career tier reached). Forced false when
+// Supabase is wired: there's no admin role in the schema yet, and seeding
+// real backend data is a separate task.
+export const GOD_MODE = MOCK_MODE && import.meta.env.VITE_GOD_MODE === "true";
+
 export const supabase = MOCK_MODE
   ? null
   : createClient(url, anonKey, {
