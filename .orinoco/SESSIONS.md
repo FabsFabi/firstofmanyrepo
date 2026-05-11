@@ -8,4 +8,4 @@ Orchestrator monitors this file for collisions and posts `ALR-` warnings if two 
 | Session ID | ORI-ID | Branch | Files / Screens | Started (UTC) | Status | Notes |
 |------------|--------|--------|-----------------|---------------|--------|-------|
 | orchestrator | — | main | `.orinoco/*` | 2026-05-11 | IN-PROGRESS | Standing role — coordination, never edits `src/` |
-| earn-owner | ORI-TBD | `ori-tbd-test-harness-mvp` | `test-harness/`, `personas/feedback_rubric.json`, `orinoco-app/supabase/migrations/20260514*` | 2026-05-13 | CLAIMED | Test harness MVP (option B). Peter-authorized pending ORI promotion of ALR-002 #12 / ALR-003 items. No Supabase writes — staging project info pending. |
+| earn-owner | ORI-TBD | `ori-tbd-test-harness-mvp` | `test-harness/`, `personas/feedback_rubric.json`, `orinoco-app/supabase/migrations/20260514*` | 2026-05-13 | REVIEW | Test-harness MVP (option B) ready for orchestrator review. Branch pushed-locally, 8 commits ahead of main. No Supabase project touched. See CHANGELOG entry 2026-05-13. |
