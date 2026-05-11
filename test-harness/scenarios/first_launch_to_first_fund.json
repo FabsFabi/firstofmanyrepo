@@ -1,0 +1,61 @@
+{
+  "$schema": "https://orinoco.app/schemas/scenario-v1.json",
+  "id": "first_launch_to_first_fund",
+  "title": "First launch to first fund created",
+  "description": "The new-user-to-first-meaningful-action journey. Persona arrives at the app for the first time, signs in (their account was pre-seeded), and is asked to build and save their first fund. Maps to the §6.3 Create Fund flow in the PRD.",
+  "spec_ref": "orinoco-ai-requirements-v1.md §4.4 item 1",
+  "entry": {
+    "url_path": "/",
+    "auth_required": true,
+    "expected_starting_screen": "dashboard_or_signin"
+  },
+  "goal_for_persona": "Build and save your first fund. You're new to the app. Take whatever path feels natural — explore first or go straight to the create-fund screen, your call. Stop when you've saved a fund (or when you decide you're not going to).",
+  "success_criteria": [
+    {
+      "id": "fund_persisted",
+      "type": "dom_or_state",
+      "check": "A row exists in the funds table for the persona's user_id, OR the My Funds screen lists at least one fund.",
+      "required": true
+    }
+  ],
+  "early_exit_conditions": [
+    {
+      "id": "persona_quit",
+      "type": "claude_decision",
+      "check": "The persona explicitly declares they're done / quitting in their reasoning."
+    },
+    {
+      "id": "stuck_loop",
+      "type": "harness_guard",
+      "check": "Three consecutive identical actions on the same DOM signature — the persona is stuck and going in circles."
+    }
+  ],
+  "limits": {
+    "max_steps": 30,
+    "max_seconds": 600,
+    "max_claude_calls": 35
+  },
+  "per_step_observations_to_collect": [
+    "current_screen",
+    "visible_text_summary",
+    "interactable_elements",
+    "persona_chosen_action",
+    "persona_rationale",
+    "elapsed_ms_on_screen",
+    "friction_flags"
+  ],
+  "friction_flags_taxonomy": [
+    "long_dwell",
+    "back_button",
+    "repeated_action",
+    "abandoned_form",
+    "error_message_seen",
+    "coach_invoked",
+    "jargon_in_view"
+  ],
+  "after_scenario": {
+    "collect_feedback": true,
+    "rubric_path": "personas/feedback_rubric.json"
+  },
+  "notes_for_authors": "Keep success_criteria minimal — over-specifying turns the harness into a regression-test runner, not a UX-friction observer. The point is to see whether the persona naturally arrives at the goal, not to script the path."
+}
