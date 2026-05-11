@@ -1,0 +1,81 @@
+// Fund-registration jurisdictions per PRD §6.3 Step 1.
+// At MVP only Luxembourg is selectable (`unlocked: true`); the rest are visible-but-locked
+// behind level progression in Phase 2 (PRD §5 out-of-scope).
+export const COUNTRIES = [
+  {
+    code: "LU",
+    name: "Luxembourg",
+    flag: "🇱🇺",
+    tax: "Low",
+    regulation: "MiCA Compliant",
+    difficulty: "Medium",
+    desc: "EU financial hub. Strong regulation, crypto-friendly.",
+    fundTypes: ["UCITS", "RAIF", "SIF"],
+    unlocked: true,
+    unlockLevel: 1,
+  },
+  {
+    code: "CH",
+    name: "Switzerland",
+    flag: "🇨🇭",
+    tax: "Low",
+    regulation: "FINMA Regulated",
+    difficulty: "Medium",
+    desc: "Crypto Valley. Pioneer in blockchain regulation.",
+    fundTypes: ["FCP", "SICAV"],
+    unlocked: false,
+    unlockLevel: 5,
+  },
+  {
+    code: "US",
+    name: "United States",
+    flag: "🇺🇸",
+    tax: "High",
+    regulation: "SEC Regulated",
+    difficulty: "Hard",
+    desc: "Largest market. Complex regulatory landscape.",
+    fundTypes: ["ETF", "LLC Fund"],
+    unlocked: false,
+    unlockLevel: 8,
+  },
+  {
+    code: "SG",
+    name: "Singapore",
+    flag: "🇸🇬",
+    tax: "None",
+    regulation: "MAS Licensed",
+    difficulty: "Easy",
+    desc: "Asian fintech hub. Progressive crypto policies.",
+    fundTypes: ["VCC", "LP Fund"],
+    unlocked: false,
+    unlockLevel: 4,
+  },
+  {
+    code: "AE",
+    name: "UAE (Dubai)",
+    flag: "🇦🇪",
+    tax: "None",
+    regulation: "VARA Regulated",
+    difficulty: "Easy",
+    desc: "Crypto-forward jurisdiction. Zero tax on gains.",
+    fundTypes: ["Free Zone Fund", "SPV"],
+    unlocked: false,
+    unlockLevel: 4,
+  },
+  {
+    code: "DE",
+    name: "Germany",
+    flag: "🇩🇪",
+    tax: "Medium",
+    regulation: "BaFin + MiCA",
+    difficulty: "Hard",
+    desc: "Strict but clear rules. Tax-free after 1 year hold.",
+    fundTypes: ["Spezialfonds", "AIFM"],
+    unlocked: false,
+    unlockLevel: 7,
+  },
+];
+
+export function findCountry(code) {
+  return COUNTRIES.find((c) => c.code === code);
+}

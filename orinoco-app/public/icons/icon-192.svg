@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="42" fill="#06060e"/>
+  <circle cx="96" cy="96" r="56" fill="none" stroke="#e8b430" stroke-width="6"/>
+  <path d="M96 40 A56 56 0 0 1 96 152 Z" fill="#e8b430"/>
+  <text x="96" y="178" text-anchor="middle" font-size="14" font-family="'Avenir Next','Segoe UI',sans-serif" font-weight="700" fill="#e8b430" letter-spacing="2">ORINOCO</text>
+</svg>

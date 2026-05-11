@@ -1,0 +1,6 @@
+{
+  "lock": false,
+  "imports": {
+    "anthropic": "npm:@anthropic-ai/sdk@^0.40.0"
+  }
+}

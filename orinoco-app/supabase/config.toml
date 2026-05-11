@@ -1,0 +1,29 @@
+# Supabase local-dev configuration.
+# Used by the Supabase CLI (`supabase start`, `supabase db push`, `supabase functions serve`).
+# Keep project_id in sync with the actual project ref from your Supabase dashboard.
+
+project_id = "orinoco"
+
+[api]
+enabled = true
+port = 54321
+
+[auth]
+enabled = true
+# Sessions issued by Supabase Auth (10 min access token, 1 week refresh).
+jwt_expiry = 600
+enable_signup = true
+# Email confirmation gates the account until the user clicks a link in their inbox.
+# For under-16 accounts, we additionally gate behind parental consent (see migrations).
+[auth.email]
+enable_confirmations = true
+
+[db]
+port = 54322
+major_version = 17
+
+[storage]
+enabled = false
+
+[functions.coach]
+verify_jwt = true

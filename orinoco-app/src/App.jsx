@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { Header } from "./components/Header.jsx";
+import { BottomNav } from "./components/BottomNav.jsx";
+import { MockModeBanner } from "./components/MockModeBanner.jsx";
+import { useAuth } from "./state/AuthContext.jsx";
+import { usePlayer } from "./state/PlayerContext.jsx";
+import { Dashboard } from "./pages/Dashboard.jsx";
+import { Market } from "./pages/Market.jsx";
+import { CreateFund } from "./pages/CreateFund.jsx";
+import { MyFunds } from "./pages/MyFunds.jsx";
+import { Bank } from "./pages/Bank.jsx";
+import { Earn } from "./pages/Earn.jsx";
+import { SignIn } from "./pages/auth/SignIn.jsx";
+import { SignUp } from "./pages/auth/SignUp.jsx";
+import { PendingConsent } from "./pages/auth/PendingConsent.jsx";
+import { ParentConsent } from "./pages/auth/ParentConsent.jsx";
+import { LAYOUT_WIDTH } from "./layout.js";
+
+// Top-level routing:
+//   /parent-consent?token=...   → parent's confirmation landing (no auth required)
+//   not signed in               → sign-in / sign-up shell
+//   signed in, consent pending  → blocking PendingConsent screen
+//   signed in, ready            → the main 6-tab app
+//
+// We only check window.location once on mount — the parent-consent URL is a
+// terminal destination, not navigated to from inside the app.
+
+const PARENT_CONSENT_PATH = "/parent-consent";
+
+export default function App() {
+  if (typeof window !== "undefined" && window.location.pathname === PARENT_CONSENT_PATH) {
+    return <ParentConsent />;
+  }
+
+  return <AuthedApp />;
+}
+
+function AuthedApp() {
+  const { loading, isAuthed, isMockMode } = useAuth();
+  const { player, loading: playerLoading } = usePlayer();
+  const [authView, setAuthView] = useState("signin");
+
+  if (loading || (isAuthed && playerLoading)) {
+    return <Boot />;
+  }
+
+  if (!isAuthed) {
+    return authView === "signin" ? (
+      <SignIn onSwitch={() => setAuthView("signup")} />
+    ) : (
+      <SignUp onSwitch={() => setAuthView("signin")} />
+    );
+  }
+
+  if (player?.parentConsentStatus === "pending") {
+    return <PendingConsent />;
+  }
+
+  return (
+    <div className={`min-h-screen bg-night text-body font-sans flex flex-col ${LAYOUT_WIDTH} mx-auto relative`}>
+      {isMockMode && <MockModeBanner />}
+      <MainApp />
+    </div>
+  );
+}
+
+function MainApp() {
+  const [page, setPage] = useState("dashboard");
+  const Page = PAGES[page] ?? Dashboard;
+  return (
+    <>
+      <Header />
+      <main
+        key={page}
+        className="flex-1 px-4 pt-5 overflow-auto"
+        style={{ paddingBottom: "calc(100px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        <Page onNavigate={setPage} />
+      </main>
+      <BottomNav page={page} onNavigate={setPage} />
+    </>
+  );
+}
+
+function Boot() {
+  return (
+    <div className="min-h-screen bg-night flex flex-col items-center justify-center gap-3">
+      <div
+        className="w-2.5 h-2.5 rounded-full bg-gold"
+        style={{ animation: "pulse 1.2s ease-in-out infinite" }}
+      />
+      <div className="text-mute text-[13px] font-mono tracking-[0.08em]">
+        LOADING ORINOCO
+      </div>
+      <style>{`@keyframes pulse { 0%,100% { opacity:0.3; transform:scale(0.9); } 50% { opacity:1; transform:scale(1.1); } }`}</style>
+    </div>
+  );
+}
+
+const PAGES = {
+  dashboard: Dashboard,
+  market: Market,
+  create: CreateFund,
+  funds: MyFunds,
+  bank: Bank,
+  earn: Earn,
+};

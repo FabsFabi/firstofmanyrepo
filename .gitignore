@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.vite/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS / agent state
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+.claude/
+
+# Logs
+*.log
+npm-debug.log*
+
+# PRD scratch (the .docx is canonical; the unpacked folder is throwaway)
+_prd_unpacked/
+_prd_text.txt
+
+# Word lockfiles
+~$*.docx
