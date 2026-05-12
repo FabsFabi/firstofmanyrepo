@@ -15,6 +15,51 @@ Format per entry:
 
 ---
 
+## 2026-05-11 — ORI-010 — REVIEW: test-harness MVP (passed orchestrator audit, awaiting merge)
+- **Branch:** `ori-tbd-test-harness-mvp` (10 ORI-TBD commits + 1 misplaced ORI-002 + 1 revert)
+- **Reviewer:** orchestrator
+- **Work session (originator):** earn-owner
+- **PRD ref:** n/a — AI spec §4 (synthetic test users / dev harness)
+- **ADR ref:** ADR-011 (Track D: dev tools, independent)
+- **Files reviewed (1,507 insertions, 15 files):** `test-harness/{package.json, README.md, .env.example, .gitignore}`, `test-harness/scripts/seedSyntheticUsers.mjs`, `test-harness/src/{browserDriver.mjs, claudeDriver.mjs, cli.mjs, reportWriter.mjs, runPersonaScenario.mjs}`, `test-harness/scenarios/first_launch_to_first_fund.json`, `personas/feedback_rubric.json`, `orinoco-app/supabase/migrations/20260514000000_synthetic_user_flag.sql`, plus this branch's edits to `.orinoco/SESSIONS.md` (+1 line) and `.orinoco/CHANGELOG.md` (+16 lines).
+
+### Verdict: ✅ Approved for merge
+
+Strong delivery on AI spec §4 MVP scope. Architecture is the right shape for scaling to 8×7 = 56 runs without rewrite — the runner is a pure function `runPersonaScenario(personaId, scenarioId) → RunRecord`; personas, scenarios, and the rubric are data.
+
+### What passes
+
+| Area | Finding |
+|---|---|
+| **CONTRACTS §2 GDPR-K** | ✅ Synthetic personas — no real PII anywhere. Email pattern uses `.test` TLD (RFC 6761, doesn't resolve). The `claudeDriver` sends `snapshot.visibleTextSummary` + `snapshot.interactables` of the *synthetic* user's session only — no path to real-user data. |
+| **ADR-008 model lock** | ✅ `claudeDriver` defaults to `claude-haiku-4-5-20251001` (env-overridable via `ANTHROPIC_MODEL`). Header comment explicitly cites ADR-003 / the Sonnet-4-vs-Haiku decision. |
+| **Migration safety** | ✅ `20260514000000_synthetic_user_flag.sql` is additive, default false, partial index on real-users, comment documents the analytics-filter requirement. Safe to apply to prod ahead of synthetic users existing. README explicitly says "apply to STAGING first, then prod." |
+| **Service-role isolation** | ✅ Seeder requires `SUPABASE_SERVICE_ROLE_KEY` from `.env` (gitignored); creds written to `.harness-credentials/` (gitignored). |
+| **Operational safety** | ✅ Seeder dry-runs by default; `--apply` required; idempotent (matches by email). README warns explicitly: "never point at a project that has real-user data." |
+| **Structured output** | ✅ `output_config: { format: { type: 'json_schema', schema: ACTION_SCHEMA } }` — typed object back, no regex parsing. |
+| **Caching** | ✅ `cache_control: { type: 'ephemeral' }` on system prompt. Noted that Haiku 4.5's 4096-token minimum may silently no-op for short prompts; acceptable. |
+| **ADR-011 Track D independence** | ✅ Touches no production application code (only adds a profile column + the harness package). Cannot block Tracks A/B/C. |
+
+### What's partial / followups
+
+| # | Item | Severity |
+|---|---|---|
+| F-1 | Only **1 of 7 scenarios** delivered (`first_launch_to_first_fund.json`). AI spec §4.4 specifies seven. README explicitly acknowledges this as "v1; (c) adds 6 more". → **New backlog item ORI-022** to ship the remaining six. | warn |
+| F-2 | No unit tests on the harness itself (acceptable for dev tooling MVP; protocol does not require for Track D). → No action. | info |
+| F-3 | Branch's internal CHANGELOG / SESSIONS edits reference `ORI-TBD`; the formal ID `ORI-010` is now assigned. → Cosmetic only; the merge commit message will tie them. | info |
+| F-4 | Misplaced commit pair (`e3fbdd1` + `9913639`) from ALR-004 still in branch history. → **Recommend KEEP** for audit honesty (ALR-004 is the permanent record; the pair is its evidence). | info |
+
+### Merge action — your call
+
+Two options for landing this branch on `main`:
+
+- **Option A (recommended):** `git checkout main && git merge --no-ff ori-tbd-test-harness-mvp`. Creates an explicit merge commit. Expect conflicts on `.orinoco/SESSIONS.md` and `.orinoco/CHANGELOG.md` (both branches added lines). Orchestrator resolves: keep main's lines, append harness's lines in date order. Preserves per-commit history of the 10 ORI-TBD commits + the misplaced/revert pair.
+- **Option B:** `git merge --squash` — collapses to a single commit. Loses per-commit attribution for the harness work. Smaller `git log`. Not recommended given the audit framing.
+
+After merge: append ORI-010 completion entry to CHANGELOG (separate from this REVIEW entry), flip BACKLOG ORI-010 REVIEW → DONE, remove earn-owner row from SESSIONS, tag the merge commit if cutting a milestone release.
+
+---
+
 ## 2026-05-11 — ORI-002 — Epic opened: auth completion + tier-gate + per-user analytics
 - **Branch:** main (orchestrator coordination commit)
 - **Commit:** `f395f29`
