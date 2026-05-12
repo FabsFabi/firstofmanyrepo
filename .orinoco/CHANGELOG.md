@@ -15,6 +15,27 @@ Format per entry:
 
 ---
 
+## 2026-05-12 — ORI-010 — DONE: test-harness MVP merged into main
+- **Branch:** `ori-tbd-test-harness-mvp` → merged via no-ff merge commit
+- **Merge commit:** `cab34e2` (parents `76e98e1` + `9913639`)
+- **Files:** 1,506 insertions across 14 files — `test-harness/*`, `personas/feedback_rubric.json`, `orinoco-app/supabase/migrations/20260514000000_synthetic_user_flag.sql`. Conflict resolution on `.orinoco/CHANGELOG.md` + `.orinoco/SESSIONS.md` per the option-A path recommended in the review.
+- **Session:** earn-owner (originator) → merged by orchestrator turn (acting as Fabiola Orihuela)
+- **PRD ref:** AI spec §4 (synthetic test users / dev harness)
+- **ADR ref:** ADR-011 (Track D — independent)
+- **Notes:** Closes ORI-010. Remaining 6 scenarios (from AI spec §4.4) tracked separately as ORI-022 (P3). Cloud-state corrections from this session captured in ALR-007 (RESOLVED).
+
+---
+
+## 2026-05-12 — Orchestrator coordination — ORI-000.5 numbering collision (informational)
+
+Two distinct orchestrator-coordination commits both used the label `ORI-000.5`:
+- `76e98e1` — *"orchestrator snapshot — Coach prompt rewrite, god-mode URL toggle, DB hardening migration"* (concurrent orchestrator turn; landed code changes)
+- `4f71437` — *"link with Developper2 — ACK ALR-007, downgrade ALR-005, ADR-013"* (this orchestrator turn; coordination-file changes)
+
+Both are legitimate orchestrator-coordination commits with disjoint file scope (one touched application code; the other touched only `.orinoco/`). The collision arose from concurrent orchestrator activity without a single counter. **Going forward:** orchestrator commits should use a monotonically-increasing label across all orchestrator turns (next coordination commit would be `ORI-000.6`). Numbering collisions are documented here rather than rewritten in history.
+
+---
+
 ## 2026-05-13 — ORI-TBD — Test-harness MVP (option B): seeder + runner + one scenario
 - **Branch:** `ori-tbd-test-harness-mvp` (not merged — ready for review)
 - **Commits:** `cf9a032`..`e57fbec` (8 commits, `git log --oneline ori-tbd-test-harness-mvp ^main`)
