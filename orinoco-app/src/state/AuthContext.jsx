@@ -116,6 +116,37 @@ export function AuthProvider({ children }) {
     return { ok: true };
   }, []);
 
+  // Email a password-reset link to the address. The link lands on
+  // /auth/reset-password (handled in App.jsx) with a short-lived recovery
+  // session that lets the user call setNewPassword without their old one.
+  // Supabase's resetPasswordForEmail is anti-enumeration by design — it
+  // succeeds even when the email isn't registered — so the UI can show a
+  // generic "check your email" confirmation either way.
+  const requestPasswordReset = useCallback(async (email) => {
+    if (MOCK_MODE) return { ok: true };
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/auth/reset-password`
+        : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  }, []);
+
+  // Set a new password during the recovery flow. Reuses Supabase's
+  // updateUser — the recovery session activated by detectSessionInUrl
+  // (lib/supabase.js) is what authorizes the call without a current password.
+  const setNewPassword = useCallback(async (newPassword) => {
+    if (MOCK_MODE) {
+      return { ok: false, error: "Password reset requires Supabase to be wired." };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  }, []);
+
   const value = useMemo(
     () => ({
       session,
@@ -127,8 +158,20 @@ export function AuthProvider({ children }) {
       signOut,
       changePassword,
       changeEmail,
+      requestPasswordReset,
+      setNewPassword,
     }),
-    [session, loading, signUp, signIn, signOut, changePassword, changeEmail],
+    [
+      session,
+      loading,
+      signUp,
+      signIn,
+      signOut,
+      changePassword,
+      changeEmail,
+      requestPasswordReset,
+      setNewPassword,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

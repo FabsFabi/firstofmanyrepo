@@ -14,24 +14,31 @@ import { Earn } from "./pages/Earn.jsx";
 import { Settings } from "./pages/Settings.jsx";
 import { SignIn } from "./pages/auth/SignIn.jsx";
 import { SignUp } from "./pages/auth/SignUp.jsx";
+import { ForgotPassword } from "./pages/auth/ForgotPassword.jsx";
+import { ResetPassword } from "./pages/auth/ResetPassword.jsx";
 import { PendingConsent } from "./pages/auth/PendingConsent.jsx";
 import { ParentConsent } from "./pages/auth/ParentConsent.jsx";
 import { LAYOUT_WIDTH } from "./layout.js";
 
 // Top-level routing:
-//   /parent-consent?token=...   → parent's confirmation landing (no auth required)
-//   not signed in               → sign-in / sign-up shell
-//   signed in, consent pending  → blocking PendingConsent screen
-//   signed in, ready            → the main 6-tab app
+//   /parent-consent?token=...     → parent's confirmation landing (no auth required)
+//   /auth/reset-password#...      → set-new-password landing from the recovery email
+//   not signed in                 → sign-in / sign-up / forgot-password shell
+//   signed in, consent pending    → blocking PendingConsent screen
+//   signed in, ready              → the main 6-tab app
 //
-// We only check window.location once on mount — the parent-consent URL is a
-// terminal destination, not navigated to from inside the app.
+// We only check window.location once on mount — the parent-consent and
+// reset-password URLs are terminal destinations, not navigated to from
+// inside the app.
 
 const PARENT_CONSENT_PATH = "/parent-consent";
+const RESET_PASSWORD_PATH = "/auth/reset-password";
 
 export default function App() {
-  if (typeof window !== "undefined" && window.location.pathname === PARENT_CONSENT_PATH) {
-    return <ParentConsent />;
+  if (typeof window !== "undefined") {
+    const path = window.location.pathname;
+    if (path === PARENT_CONSENT_PATH) return <ParentConsent />;
+    if (path === RESET_PASSWORD_PATH) return <ResetPassword />;
   }
 
   return <AuthedApp />;
@@ -47,8 +54,14 @@ function AuthedApp() {
   }
 
   if (!isAuthed) {
+    if (authView === "forgot") {
+      return <ForgotPassword onBack={() => setAuthView("signin")} />;
+    }
     return authView === "signin" ? (
-      <SignIn onSwitch={() => setAuthView("signup")} />
+      <SignIn
+        onSwitch={() => setAuthView("signup")}
+        onForgot={() => setAuthView("forgot")}
+      />
     ) : (
       <SignUp onSwitch={() => setAuthView("signin")} />
     );

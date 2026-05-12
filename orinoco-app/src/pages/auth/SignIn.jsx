@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../state/AuthContext.jsx";
 import { PrimaryButton } from "../../components/Button.jsx";
 
-export function SignIn({ onSwitch }) {
+export function SignIn({ onSwitch, onForgot }) {
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +35,15 @@ export function SignIn({ onSwitch }) {
           onChange={setPassword}
           autoComplete="current-password"
         />
+        {onForgot && (
+          <button
+            type="button"
+            onClick={onForgot}
+            className="text-mute text-[12px] hover:text-ink self-end -mt-1"
+          >
+            Forgot password?
+          </button>
+        )}
         {error && <div className="text-red text-[13px]">{error}</div>}
         <PrimaryButton type="submit" disabled={busy} className="w-full mt-1">
           {busy ? "Signing in…" : "Sign in"}
