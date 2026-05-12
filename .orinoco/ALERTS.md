@@ -23,6 +23,30 @@ Format per entry:
 
 ---
 
+## ALR-006 — BLOCKER: No `stripPii()` boundary on AI Edge Function payloads — GDPR-K violation risk
+
+- **Opened:** 2026-05-11 by orchestrator (CONTRACTS §11 gap G-3)
+- **Severity:** block
+- **Status:** OPEN
+- **Details:** The Coach Edge Function (`orinoco-app/supabase/functions/coach/index.ts`) accepts a `fund` payload from the client and forwards it to Anthropic. **No code path strips fields before forwarding.** Today the payload shape (per `coach.js` callers) doesn't include real names/emails/etc., so we're accidentally compliant — but the design is one bug away from leaking. CONTRACTS §2 specifies the forbidden field list (real name, email, address, school, parent info, IP, exact age, free-text); none of it is mechanically enforced at the proxy boundary.
+- **Why this is a BLOCKER:** AI spec §11 success criterion is "zero PII leaks to Anthropic, audited via proxy log review." Without a hard `stripPii()` boundary + an `ai_proxy_audit` log, we cannot evidence compliance to a regulator. This is the single most expensive thing to get wrong (it's a GDPR-K incident if it happens).
+- **Action:** File **ORI-021** (P0): implement `orinoco-app/supabase/functions/_shared/stripPii.ts` exporting `stripPii(payload)`, with a hard-coded blacklist matching CONTRACTS §2. Wire it into the Coach Edge Function and any future AI Edge Function. Add a unit test that ensures every forbidden field, if present, is dropped before forwarding. Land with the `ai_proxy_audit` table (in scope of ORI-004) so the strip is observable.
+- **Closed:** —
+
+---
+
+## ALR-005 — BLOCKER: No JWT auth check on Coach Edge Function
+
+- **Opened:** 2026-05-11 by orchestrator (CONTRACTS §11 gap G-1)
+- **Severity:** block
+- **Status:** OPEN
+- **Details:** `supabase/functions/coach/index.ts` accepts unauthenticated POSTs. There is no `verifyJWT` step or `auth.uid()` extraction. Combined with `Access-Control-Allow-Origin: *`, any internet caller can invoke the function and consume the Anthropic API budget. CONTRACTS §3.1 requires every AI-bearing Edge Function to validate the caller's JWT before forwarding.
+- **Why this is a BLOCKER:** without auth, the tier check (G-2 / ORI-002.4) cannot be implemented either (no `auth.uid()` → no `profiles.tier` lookup). Also, rate-limiting per player (CONTRACTS §3.3 — 30/day Coach cap) and the monthly cost ceiling (§3.9 — €0.50 soft cap) both require a user identity. Until JWT auth lands, all four downstream contracts are unenforceable.
+- **Action:** File **ORI-020** (P0): add Supabase Auth JWT verification at the top of the Coach Edge Function handler. Reject unauthenticated requests with `401`. Expose `userId` to the rest of the handler for downstream contracts. **Sequencing recommendation:** land this BEFORE ORI-002.4 (tier check) since 002.4 depends on having an auth context.
+- **Closed:** —
+
+---
+
 ## ALR-004 — INFO: Orchestrator process error — ORI-002 commit landed on wrong branch (recovered)
 
 - **Opened:** 2026-05-11 by orchestrator (self-reporting)
