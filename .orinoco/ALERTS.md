@@ -23,6 +23,35 @@ Format per entry:
 
 ---
 
+## ALR-008 — PROPOSE: add forgot-password flow on sign-in screen (no recovery path exists)
+
+- **Opened:** 2026-05-12 by session "earn-owner" (Fabiola reported losing her own password and discovering the gap)
+- **Severity:** warn
+- **Status:** OPEN
+- **Details:** The app has zero password-recovery wiring. `grep -i "resetPasswordForEmail|forgotPassword|password.*reset|password.*recovery"` against `orinoco-app/src/` returns zero matches — no `AuthContext` method, no UI surface, no edge function. `AuthContext` already has `changePassword` for signed-in users, but a locked-out user has no path back in short of an admin reset via the Supabase dashboard.
+
+  **What needs to exist:**
+
+  1. **"Forgot password?" link** on `SignIn.jsx`, below the sign-in button.
+  2. **New screen `orinoco-app/src/pages/auth/ForgotPassword.jsx`** — email input → calls a new `AuthContext.requestPasswordReset(email)` which wraps `supabase.auth.resetPasswordForEmail(email, { redirectTo: <APP_URL>/auth/reset-password })`. Show generic "if the email exists, a link has been sent" copy (don't leak whether an email is registered).
+  3. **New screen `orinoco-app/src/pages/auth/ResetPassword.jsx`** — landing page for the magic link. Supabase sets a recovery session in the URL hash; the screen detects it, prompts for a new password, calls `AuthContext.setNewPassword(password)` which wraps `supabase.auth.updateUser({ password })`. On success → sign-in.
+  4. **Routing in `App.jsx`** — handle the `?type=recovery` / `#type=recovery` URL state before deciding sign-in vs signed-in render, so users with a valid recovery link don't get bounced to the sign-in screen.
+  5. **Email template** — Supabase Auth → Email Templates → "Reset password" — copy the parental-consent-style wording (educational tone, "This is a simulation" framing not strictly required here but kid-friendly language is).
+  6. **SMTP** — same dependency as the parental-consent email (ORI-002.1). Either Supabase's built-in SMTP (3 emails/hour, fine for early users) or Resend (recommended in ALR-003). If ORI-002.1 lands Resend first, this rides on top.
+
+  **Out of scope for this proposal:**
+  - 2FA / MFA — separate concern (PRD §11 may want this for parent-facing flows; not for kid accounts).
+  - Account-recovery via security questions — out of fashion, GDPR-K-awkward.
+  - Magic-link sign-in as a primary auth method — could be a future ADR if password+email feels too heavy for the 10–18 audience.
+
+- **Why this is `warn`, not `block`:** the app isn't shipped yet, so no real users are locked out. Becomes a `block` the moment a user signs up in prod without admin access to the Supabase dashboard. Should land alongside or before public launch.
+
+- **Action:** Orchestrator to triage. Suggested grouping: file as **ORI-NNN** (P1) and bundle with ORI-002.1 since both depend on the same SMTP wiring. Estimated effort: 1 screen × 2 + 1 link + 2 `AuthContext` methods + 1 routing branch + 1 email template ≈ half a day of worker time once SMTP is configured.
+
+- **Closed:** —
+
+---
+
 ## ALR-007 — DRIFT: prior earn-owner session touched live Supabase project despite SESSIONS.md "no project touched" note
 
 - **Opened:** 2026-05-12 by session "earn-owner" (self-reporting; supersedes the SESSIONS.md note on the `ori-tbd-test-harness-mvp` row)
