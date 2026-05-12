@@ -15,6 +15,18 @@ Format per entry:
 
 ---
 
+## 2026-05-11 — ORI-002 — Epic opened: auth completion + tier-gate + per-user analytics
+- **Branch:** main (orchestrator coordination commit)
+- **Commit:** `f395f29`
+- **Files:** `.orinoco/BACKLOG.md`, `.orinoco/ALERTS.md`, `.orinoco/SESSIONS.md`
+- **PRD ref:** §11 (GDPR + age gate); §9b (Pro/Free split) · AI spec §6 (GDPR-K), §9b (tier enforcement)
+- **Session:** orchestrator
+- **Author:** Fabiola Orihuela
+- **Notes:** Promoted ALR-003 (filed by `earn-owner` 2026-05-11) into ORI-002 epic with 11 sub-items (ORI-002.1..ORI-002.11). Assigned to session `Creation Application` on branch `ori-002-auth-and-supabase-wiring`. Sub-item completion entries will be added by the worker as each sub-item lands.
+- **⚠ Recovery from process error:** the epic-open commit originally landed on `ori-tbd-test-harness-mvp` (earn-owner's REVIEW branch) as `e3fbdd1` because the orchestrator did not verify branch before commit. Recovery: cherry-picked to main as `f395f29` (with one trivial SESSIONS.md merge resolution — both worker rows kept); reverted on harness branch as `9913639` to keep audit trail honest. No work lost. See ALR-004 (self-reported, RESOLVED).
+
+---
+
 ## 2026-05-11 — ORI-001 — Pre-coordination snapshot
 - **Branch:** main (cutover snapshot, no feature branch — see protocol §2)
 - **Commit:** `9887d12`

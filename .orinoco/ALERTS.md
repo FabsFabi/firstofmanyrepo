@@ -23,6 +23,22 @@ Format per entry:
 
 ---
 
+## ALR-004 — INFO: Orchestrator process error — ORI-002 commit landed on wrong branch (recovered)
+
+- **Opened:** 2026-05-11 by orchestrator (self-reporting)
+- **Severity:** info
+- **Status:** RESOLVED
+- **Details:** While promoting ALR-003 to the ORI-002 epic, the orchestrator session was checked out on `ori-tbd-test-harness-mvp` (earn-owner's REVIEW branch) without realizing it — the branch had been left checked out by a prior session. The ORI-002 epic-open `git commit` therefore landed on the harness branch as `e3fbdd1` instead of on `main`.
+- **Action taken (non-destructive):**
+  1. `git checkout main && git cherry-pick e3fbdd1` — applied the epic-open commit on main as `f395f29`. One trivial SESSIONS.md merge resolution (both worker rows kept).
+  2. `git checkout ori-tbd-test-harness-mvp && git revert e3fbdd1 --no-edit` — reverted on the harness branch as `9913639`, keeping a clear audit trail of the mistake and its undo rather than rewriting history.
+  3. Net effect: main has the correct ORI-002 epic; harness branch has 2 extra commits (the misplaced + its revert) totalling no content change.
+- **Root cause:** orchestrator did not run `git branch --show-current` before committing. The protocol assumes orchestrator commits go to main; that assumption isn't enforced.
+- **Mitigation going forward:** orchestrator will verify the current branch before every commit. PROTOCOL.md will be updated in a follow-up to document this guard explicitly (deferred — small doc-only change, batched with the next coordination commit).
+- **Closed:** 2026-05-11 by orchestrator
+
+---
+
 ## ALR-003 — PROPOSE: Finish authenticator + parental-consent email + per-user analytics (unblocks "follow users")
 
 - **Opened:** 2026-05-11 by session "earn-owner" (acting on Peter's request to sequence auth-before-AI so individual users can be observed)
