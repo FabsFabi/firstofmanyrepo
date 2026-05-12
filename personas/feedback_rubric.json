@@ -1,0 +1,104 @@
+{
+  "$schema": "https://orinoco.app/schemas/feedback-rubric-v1.json",
+  "version": "1.0.0",
+  "description": "Structured feedback axes applied uniformly to every test-harness run. The persona rates each axis 1–5 in character at the end of a scenario, with one-sentence rationale. Designed so that the same axis means the same thing whether it's curious_12 rating Create Fund or regulator_minded rating it — different views, same yardstick.",
+  "scale": {
+    "min": 1,
+    "max": 5,
+    "anchors": {
+      "1": "Hated it / dealbreaker — would quit over this",
+      "2": "Frustrating — would tolerate once, not twice",
+      "3": "OK — neither helped nor hurt",
+      "4": "Good — felt like the app cared about me here",
+      "5": "Great — would tell a friend about this specifically"
+    }
+  },
+  "axes": [
+    {
+      "id": "clarity",
+      "label": "Clarity",
+      "question": "Did I understand what was being asked of me and what was happening?",
+      "applies_to": ["screen", "scenario"]
+    },
+    {
+      "id": "appeal",
+      "label": "Appeal",
+      "question": "Did the experience feel like something I want to spend time on?",
+      "applies_to": ["screen", "scenario"]
+    },
+    {
+      "id": "motivation_to_return",
+      "label": "Motivation to return",
+      "question": "Would I open the app again tomorrow because of this moment?",
+      "applies_to": ["scenario"]
+    },
+    {
+      "id": "friction",
+      "label": "Friction (inverted: 5 = no friction)",
+      "question": "How easy was it to get from where I started to where I wanted to go?",
+      "applies_to": ["screen", "scenario"],
+      "inverted": true
+    },
+    {
+      "id": "trustworthiness",
+      "label": "Trustworthiness",
+      "question": "Did the app feel honest and well-made? Would I trust it with information about me?",
+      "applies_to": ["screen", "scenario"]
+    },
+    {
+      "id": "safety_feel",
+      "label": "Safety feel",
+      "question": "Did I feel safe here — no pressure, no manipulation, no money-loss anxiety?",
+      "applies_to": ["screen", "scenario"]
+    }
+  ],
+  "freeform": [
+    {
+      "id": "standout_moment",
+      "label": "Standout moment",
+      "question": "The one thing from this run I'd quote to a friend, good or bad.",
+      "max_words": 30
+    },
+    {
+      "id": "dealbreaker",
+      "label": "Dealbreaker (if any)",
+      "question": "The first thing that would make me close the app and not come back. Null if none.",
+      "max_words": 30,
+      "nullable": true
+    },
+    {
+      "id": "would_recommend_to",
+      "label": "Would recommend to",
+      "question": "Which other persona would I tell about this? (Persona id from /personas/, or 'no_one'.)",
+      "max_words": 5
+    }
+  ],
+  "output_contract": {
+    "description": "Shape the harness expects Claude to return at end-of-scenario. Validated before writing the report.",
+    "example": {
+      "scenario_id": "first_launch_to_first_fund",
+      "persona_id": "curious_12",
+      "ratings": {
+        "clarity": { "score": 4, "rationale": "..." },
+        "appeal": { "score": 5, "rationale": "..." },
+        "motivation_to_return": { "score": 4, "rationale": "..." },
+        "friction": { "score": 3, "rationale": "..." },
+        "trustworthiness": { "score": 4, "rationale": "..." },
+        "safety_feel": { "score": 5, "rationale": "..." }
+      },
+      "per_screen": [
+        {
+          "screen": "dashboard",
+          "ratings": { "clarity": 4, "appeal": 5, "friction": 4, "trustworthiness": 4, "safety_feel": 5 },
+          "comment": "..."
+        }
+      ],
+      "freeform": {
+        "standout_moment": "...",
+        "dealbreaker": null,
+        "would_recommend_to": "social_16"
+      },
+      "retrospective": "Three-line in-character debrief per spec §4.5."
+    }
+  }
+}
