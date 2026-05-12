@@ -27,7 +27,7 @@ Format per entry:
 
 - **Opened:** 2026-05-11 by session "earn-owner" (acting on Peter's request to sequence auth-before-AI so individual users can be observed)
 - **Severity:** warn
-- **Status:** OPEN
+- **Status:** ACK — promoted to **ORI-002** epic on 2026-05-11 by orchestrator; 11 sub-items (ORI-002.1..ORI-002.11) in `BACKLOG.md`; claimed by session `Creation Application` on branch `ori-002-auth-and-supabase-wiring`. This alert remains a reference record; will move to RESOLVED when all sub-items land.
 - **Details:** Peter wants the authenticator finished as a precondition for being able to follow individual users and understand how they use the app. After auditing the existing scaffolding I think the work splits cleanly into two tracks that ride together: **(A) close the remaining auth gaps**, and **(B) add a minimal per-user analytics layer** keyed on `auth.uid()`. Doing them in the same milestone means the first event we capture from a real user is `signup_started` — there is no pre-auth blind spot.
 
   **What's already there** (so we don't re-spec it):
