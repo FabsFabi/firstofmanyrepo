@@ -198,24 +198,26 @@ EU region. All user-owned tables enforce RLS with `auth.uid()` ownership checks.
 
 All functions deployed to Supabase Edge (Deno runtime). Origin currently permissive (`Access-Control-Allow-Origin: *`) — **tighten to app origin before launch** (tracked separately).
 
-| Function | Method | Auth | Request | Response | Status |
-|---|---|---|---|---|---|
-| `coach` | `POST` | None enforced (⚠ should require JWT) | `{ fund: { name, mode, jurisdiction, jurisdictionLabel, playerLevel, ageBand, allocations[{coinId,symbol,chain,pct}], totalPct, stablePct, chainCount, maxPct } }` | `{ ok: true, text, usage: {...} }` on success; `{ ok: false, reason }` on degrade (200) | Live; **fails contracts §3.1–§3.4, §3.6, §3.7, §3.9** |
-| `delete-account` | `POST` | JWT (auth.admin) | `{}` (acts on calling user) | `{ ok: boolean }` | Live — GDPR right-to-erasure |
-| `export-data` | `POST` | JWT (runs as user via RLS) | `{}` | `{ profile, funds, holdings, transactions, trivia_attempts, badges_earned }` (JSON) | Live — GDPR data portability. **Must extend to include `events` once ORI-002.11 lands** |
-| `send-parental-consent-email` | — | service-role | TBD | TBD | **Not yet implemented — ORI-002.1** |
+| Function | Method | Gateway JWT | In-function auth | Request | Response | Status |
+|---|---|---|---|---|---|---|
+| `coach` | `POST` | ✅ `verify_jwt: true` (gateway rejects anon) | ❌ Does not extract `userId` for downstream checks — ORI-020 (P1) | `{ fund: { name, mode, jurisdiction, jurisdictionLabel, playerLevel, ageBand, allocations[{coinId,symbol,chain,pct}], totalPct, stablePct, chainCount, maxPct } }` | `{ ok: true, text, usage: {...} }` on success; `{ ok: false, reason }` on degrade (200) | Deployed v1; **still fails contracts §3.2–§3.4, §3.6, §3.7, §3.9** |
+| `delete-account` | `POST` | ✅ `verify_jwt: true` | ✅ Uses auth.admin on calling user | `{}` (acts on calling user) | `{ ok: boolean }` | Deployed v1 — GDPR right-to-erasure |
+| `export-data` | `POST` | ✅ `verify_jwt: true` | ✅ Runs as user via JWT → RLS scopes rows | `{}` | `{ profile, funds, holdings, transactions, trivia_attempts, badges_earned }` (JSON) | Deployed v1 — GDPR data portability. **Must extend to include `events` once ORI-002.11 lands** |
+| `send-parental-consent-email` | — | will be `verify_jwt: false` (parents have no account) | service-role | TBD | TBD | **Not yet implemented — ORI-002.1** |
+
+**All deployed functions are at v1 (single deployment) in project `ahqsmleufyrrhoywsmqr`.** Cloud-state baseline established 2026-05-12 via orchestrator audit (`get_project`, `list_edge_functions`, `get_logs`, `get_advisors`). See ALR-007.
 
 ---
 
 ## 9. External services (locked)
 
-| Service | Purpose | Tier / region | Credentials live in | Decided in |
+| Service | Purpose | Tier / region / identifier | Credentials live in | Decided in |
 |---|---|---|---|---|
-| Supabase | Postgres + Auth + Edge Functions | EU region (GDPR) | `.env` (gitignored); secrets in Supabase project | ADR-002 |
-| Anthropic Claude API | AI Coach (Haiku 4.5) | `claude-haiku-4-5-20251001` via Edge Function | Supabase secrets (`ANTHROPIC_API_KEY`) — never in client bundle | ADR-003; ADR-008 (override of AI spec's Sonnet 4 recommendation) |
+| Supabase | Postgres + Auth + Edge Functions | Project **`ahqsmleufyrrhoywsmqr`** ("Orinoco Ecosystem"), region **`eu-west-1`**, status ACTIVE_HEALTHY (GDPR-compliant per ADR-002). Postgres 17.6. Org `rdxrbmwakzjroigatpjp`. Created 2026-05-11. | Service-role key in Supabase secrets; publishable (anon) key in `.env.local` (gitignored) and Netlify env vars | ADR-002, ADR-013 |
+| Netlify | Frontend hosting (static Vite build) + env-var provisioning for the SPA | EU edge nodes | Netlify env vars (publishable Supabase key, public app URL); never service-role | ADR-013 |
+| Anthropic Claude API | AI Coach (Haiku 4.5) | `claude-haiku-4-5-20251001` via Supabase Edge Function | Supabase secrets (`ANTHROPIC_API_KEY`) — never in client bundle | ADR-003; ADR-008 (override of AI spec's Sonnet 4 recommendation) |
 | CoinGecko | Market data, top-20 coins | Free tier, client-side 60s poll, synthetic fallback | none (public) | ADR-004 |
-| Email provider (parental consent) | Outbound transactional email | TBD — recommended: Resend (EU-friendly) | Supabase secrets | ORI-002.1 will fix the choice |
-| Resend (placeholder) | Same as above | — | — | — |
+| Email provider (parental consent) | Outbound transactional email | TBD — recommended: Resend (EU-friendly, good deliverability) | Supabase secrets | ORI-002.1 will fix the choice |
 
 ---
 
@@ -240,15 +242,15 @@ Living list. The orchestrator reviews this section before triaging new backlog i
 
 | # | Gap | Severity | Tracking |
 |---|---|---|---|
-| G-1 | Coach edge function lacks JWT auth check | block | New BLOCKER alert pending |
-| G-2 | Coach edge function lacks tier check | block | Partial: ORI-002.4 adds tier column + check on Coach |
-| G-3 | No `stripPii()` helper anywhere; payload boundary unenforced | block | New BLOCKER alert pending |
-| G-4 | No rate-limit on Coach (30/day) | warn | New backlog item pending |
-| G-5 | No `ai_proxy_audit` table for PII / cost / moderation log | warn | New backlog item pending |
-| G-6 | Moderation is 6-phrase regex; no safe-fallback text on flag | warn | New backlog item pending |
-| G-7 | Monthly cost ceiling (€0.50 soft / €0.60 hard) unenforced | info | New backlog item pending |
+| G-1 | Coach edge function doesn't extract `userId` from gateway-verified JWT (was: "no JWT auth"; downgraded 2026-05-12 — gateway has `verify_jwt: true`) | ~~block~~ warn | ALR-005 (downgraded), ORI-020 |
+| G-2 | Coach edge function lacks tier check | block | ORI-002.4 |
+| G-3 | No `stripPii()` helper anywhere; payload boundary unenforced | block | ALR-006, ORI-021 |
+| G-4 | No rate-limit on Coach (30/day) | warn | ORI-017 |
+| G-5 | No `ai_proxy_audit` table for PII / cost / moderation log | warn | ORI-004 (in scope) |
+| G-6 | Moderation is 6-phrase regex; no safe-fallback text on flag | warn | ORI-004 (in scope) |
+| G-7 | Monthly cost ceiling (€0.50 soft / €0.60 hard) unenforced | info | ORI-018 |
 | G-8 | Design tokens still in prototype `T` object, not in `tailwind.config.js` | info | Existing port backlog item (un-IDed) |
-| G-9 | `Access-Control-Allow-Origin: *` on edge functions | info | Tighten before launch |
+| G-9 | `Access-Control-Allow-Origin: *` on edge functions | info | Tighten before public launch |
 | G-10 | Editorial copy not localized (chrome only) | info | Out of scope v1 per AI spec §10 |
-
-> Filing the BLOCKER alerts (G-1, G-2, G-3) as a follow-on commit once ADRs are landed so they reference the right ADR numbers.
+| G-11 | HaveIBeenPwned leaked-password protection disabled in Supabase Auth | warn | ORI-023 |
+| G-12 | `grant_parental_consent` SECURITY DEFINER fn callable by anon + authenticated | info | **ACK'd intentional** — parents click email links without accounts; migration `20260513120000` documents acceptance |

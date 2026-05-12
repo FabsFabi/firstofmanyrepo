@@ -27,7 +27,43 @@ Format per entry:
 
 - **Opened:** 2026-05-12 by session "earn-owner" (self-reporting; supersedes the SESSIONS.md note on the `ori-tbd-test-harness-mvp` row)
 - **Severity:** warn
-- **Status:** OPEN
+- **Status:** ACK — orchestrator audit complete 2026-05-12. Findings + decisions below.
+
+### Orchestrator audit of cloud project `ahqsmleufyrrhoywsmqr`
+
+Verified directly via Supabase API (`get_project`, `list_edge_functions`, `get_logs`, `get_advisors`):
+
+| Check | Result | Impact on prior alerts |
+|---|---|---|
+| **Region** | ✅ `eu-west-1`, status `ACTIVE_HEALTHY`, Postgres 17.6 | CONTRACTS / GDPR EU requirement satisfied. No re-provisioning needed. |
+| **Deployed edge functions** | ✅ `coach`, `delete-account`, `export-data` — all `status: ACTIVE`, all with **`verify_jwt: true`** at the Supabase gateway | **ALR-005 materially overstated.** The Supabase gateway rejects unauthenticated requests *before* the function code runs. Anonymous-internet-drains-budget scenario is **NOT possible** as deployed. Downgrade ALR-005 from `block` to `warn` with revised scope. |
+| **Edge function logs (last 24h)** | 4 POST + 4 OPTIONS calls to `coach`, all 200, all clustered in time | Almost certainly dev-testing by Fabiola / Developper2. **No evidence of unauthorized access.** No invocations of `delete-account` or `export-data`. |
+| **Security advisors (security lints)** | 3 WARN-level: (a) `grant_parental_consent` callable by anon — *intentional*, parents click email links without accounts; ACK'd by migration `20260513120000`. (b) Same fn callable by authenticated — same ACK. (c) **HaveIBeenPwned leaked-password protection disabled** — actionable hardening. | (a)+(b) no action. (c) → new backlog item **ORI-023** (P1). |
+| **No PII processed** | Confirmed by Developper2; corroborated by zero auth.users beyond schema defaults (per ALR-007 details) | No data-incident exposure. |
+
+### Revised exposure assessment
+
+The remaining risks from ALR-005 + ALR-006 are real but bounded:
+- A **signed-in** user (any Supabase Auth account) can bypass tier check, drain rate limits, escape monthly cost cap.
+- The attack surface is therefore "any account holder", not "the entire internet".
+- Since **no real users exist yet** (no public launch, no marketing), today's effective attack surface is Fabiola + her dev sessions. **Risk window before public launch = effectively zero.**
+
+### Decisions
+
+1. **No embargo on the deployed Coach function** — the gateway JWT check is sufficient pre-launch protection. Continue Coach development in cloud freely.
+2. **Hard rule:** the project URL must NOT be made public (no marketing, no announcements, no Netlify deploy with a custom domain) until **ORI-020, ORI-021, ORI-002.4, ORI-017, ORI-018** all land (auth/tier/PII/rate/cost).
+3. **Project ID `ahqsmleufyrrhoywsmqr` + region `eu-west-1`** now formalised in CONTRACTS §9 + new **ADR-013** (hosting topology).
+4. **`.env.local` posture:** keep as-is. The publishable (anon) key is client-safe by design (per `feedback_security_principles` JAMAIS/TOUJOURS memory). No rotation needed unless / until publicly leaked.
+5. **SESSIONS.md earn-owner row** corrected to point at this alert as the authoritative cloud-state record (rather than the now-incorrect "No Supabase project touched" note).
+6. **New backlog items:**
+   - **ORI-023** (P1) — enable HaveIBeenPwned leaked-password protection in Supabase Auth dashboard.
+   - **ORI-024** (P2) — write a cloud-state baseline doc (project ID, region, deployed functions, applied migrations) into CONTRACTS so future sessions see the cloud picture without re-running `get_project`.
+
+### Process improvement going forward
+
+Developper2 / earn-owner: the self-report itself is the protocol working — it caught the drift before it became invisible. For next time: cloud operations (apply migration to live project, deploy edge function, connect a new Supabase project) should generate an ALERT *at the time of the operation* (prefix `OPS:`), not a self-correction days later. Edit `.orinoco/SESSIONS.md` while you do the work; that's the registry's purpose.
+
+- **Closed:** 2026-05-12 by orchestrator (advisory findings on a discrete operational event; embargo decided no; project ID formalised in CONTRACTS + ADR-013)
 - **Details:** A prior turn of this worker session did out-of-lane cloud work that is not reflected in the committed harness branch and contradicts the SESSIONS.md entry that says *"No Supabase project touched."* The harness *commits themselves* are clean (ORI-010 review stands on its merits) — the drift is in cloud state and a gitignored file.
 
   **What was actually done off-disk:**
@@ -66,14 +102,16 @@ Format per entry:
 
 ---
 
-## ALR-005 — BLOCKER: No JWT auth check on Coach Edge Function
+## ALR-005 — WARN (downgraded): Coach Edge Function does not extract `userId` from gateway-verified JWT
 
 - **Opened:** 2026-05-11 by orchestrator (CONTRACTS §11 gap G-1)
-- **Severity:** block
-- **Status:** OPEN
-- **Details:** `supabase/functions/coach/index.ts` accepts unauthenticated POSTs. There is no `verifyJWT` step or `auth.uid()` extraction. Combined with `Access-Control-Allow-Origin: *`, any internet caller can invoke the function and consume the Anthropic API budget. CONTRACTS §3.1 requires every AI-bearing Edge Function to validate the caller's JWT before forwarding.
-- **Why this is a BLOCKER:** without auth, the tier check (G-2 / ORI-002.4) cannot be implemented either (no `auth.uid()` → no `profiles.tier` lookup). Also, rate-limiting per player (CONTRACTS §3.3 — 30/day Coach cap) and the monthly cost ceiling (§3.9 — €0.50 soft cap) both require a user identity. Until JWT auth lands, all four downstream contracts are unenforceable.
-- **Action:** File **ORI-020** (P0): add Supabase Auth JWT verification at the top of the Coach Edge Function handler. Reject unauthenticated requests with `401`. Expose `userId` to the rest of the handler for downstream contracts. **Sequencing recommendation:** land this BEFORE ORI-002.4 (tier check) since 002.4 depends on having an auth context.
+- **Severity:** ~~block~~ → **warn** (downgraded 2026-05-12 after cloud audit in ALR-007)
+- **Status:** OPEN — revised scope
+- **Original concern:** function code has no `verifyJWT` step, allowing anonymous internet to drain Anthropic budget.
+- **Cloud audit finding (2026-05-12):** the deployed function has **`verify_jwt: true`** at the Supabase gateway. Anonymous requests are rejected by the platform before reaching the function. The "any internet caller" scenario is **not possible** as deployed.
+- **Revised concern:** the function code does not read `Authorization: Bearer <jwt>` to extract `auth.uid()` for downstream contracts (tier check, rate limit, cost cap). Without the in-function `userId`, ORI-002.4 / ORI-017 / ORI-018 cannot wire their per-user logic — they all need to know *which* signed-in user is calling.
+- **Why no longer a BLOCKER:** gateway protection means the only callers are signed-in accounts. Pre-launch there are zero real accounts beyond Fabiola's dev sessions. Risk window is zero until public launch, by which time ORI-020 should land.
+- **Action (unchanged):** **ORI-020** (P0 → **P1** to match severity) — extract `userId` from the gateway-verified JWT context in the Coach handler; expose it for tier/rate/cost downstream checks. **Sequencing:** still must land before ORI-002.4 (tier check) — that dependency is unchanged.
 - **Closed:** —
 
 ---
