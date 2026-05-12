@@ -42,3 +42,43 @@
     @apply font-mono tabular-nums;
   }
 }
+
+/* ── Playground mode (?god) — loud visual distinction ─────────────────────
+   When body[data-mode="playground"] is set (see src/lib/supabase.js), we
+   override the page background with a violet wash and add a corner watermark
+   so it's impossible to confuse with the wired app. Gold accents elsewhere
+   stay untouched on purpose — preserves coin brand colours and keeps the
+   diff localised to chrome the user sees first. */
+body[data-mode="playground"] {
+  background:
+    radial-gradient(1200px 600px at 50% 0%, rgba(196, 78, 240, 0.18), transparent 70%),
+    radial-gradient(900px 600px at 50% 100%, rgba(196, 78, 240, 0.12), transparent 70%),
+    #06060e;
+}
+
+body[data-mode="playground"]::before {
+  content: "PLAYGROUND";
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 60;
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #06060e;
+  background: linear-gradient(135deg, #c44ef0, #8b1ed1);
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 16px rgba(196, 78, 240, 0.5);
+  pointer-events: none;
+}
+
+body[data-mode="playground"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  box-shadow: inset 0 0 0 3px rgba(196, 78, 240, 0.55);
+}

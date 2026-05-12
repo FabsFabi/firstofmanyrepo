@@ -29,3 +29,7 @@ _prd_text.txt
 
 # Word lockfiles
 ~$*.docx
+
+# Local-only side projects (kept out of the public app repo at Fabiola's request)
+Video/
+orinoco-pitch/

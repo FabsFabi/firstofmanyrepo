@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { GOD_MODE, MOCK_MODE, supabase } from "../lib/supabase.js";
 import { useAuth } from "./AuthContext.jsx";
 import { setLanguage } from "../i18n/index.js";
+import { ageBand } from "../lib/age.js";
 
 // Player state — source of truth for the simulation.
 // MOCK_MODE: pure in-memory, identical to the prototype.
@@ -10,6 +11,8 @@ import { setLanguage } from "../i18n/index.js";
 
 const INITIAL_MOCK_PLAYER = {
   name: "Player 1",
+  dob: "2010-06-15",      // 15 yrs old as of mid-2026 — tween band
+  ageBand: "tween",
   level: 3,
   xp: 340,
   xpNext: 500,
@@ -64,6 +67,8 @@ const _h = (id, pct) => ({ id, pct, priceAtPurchase: GM_BASELINES[id] });
 
 const GOD_MODE_MOCK_PLAYER = {
   name: "Admin Tester",
+  dob: "1990-01-01",      // ~36 yrs old — adult band; matches the QA / teacher demo persona
+  ageBand: "adult",
   level: 99,
   xp: 0,
   xpNext: 500,
@@ -471,6 +476,8 @@ async function loadPlayer(userId) {
     language: profile?.language ?? "en",
     timezone: profile?.timezone ?? null,
     emailSummaryEnabled: profile?.email_summary_enabled ?? true,
+    dob: profile?.dob ?? null,
+    ageBand: profile?.dob ? ageBand(profile.dob) : "teen",
     funds: (funds ?? []).map((f) => ({
       id: f.id,
       name: f.name,

@@ -124,6 +124,46 @@ with prompt caching on the system prompt — cheapest model that still produces 
 fluent plain-English read. At MVP volumes the cost should be well under 1 cent
 per coach request.
 
+**Output structure.** Every Coach read is three short paragraphs followed by a
+disclaimer:
+
+1. *Observation + why it matters* — the single most striking thing about the
+   fund's composition, with a reason that goes beyond restating the allocation
+   bar. Driven by derived signals (`concentrationBand`, `stablecoinBand`,
+   `chainBand`, `largeCapCorrelation`) computed in the edge function.
+2. *Benchmark to professional practice* — descriptive only, never prescriptive.
+   "Real fund managers typically…" not "you should…". Never peer data (we have
+   none yet) — always professional-practice references.
+3. *Teachable hint* — one small thing to notice or try next time.
+
+Then verbatim: *"This is a simulation. Not financial advice."*
+
+**Age-band adaptation.** The frontend computes a coarse band from the player's
+DOB (`young` 10–12 / `tween` 13–15 / `teen` 16–18 / `adult` 19+) and sends only
+that band — never the date or exact age (AI requirements §1.4 GDPR-K). The
+prompt treats *age band* and *level* as independent axes:
+- **Age band → vocabulary register.** A `young` player gets short sentences and
+  every term explained; an `adult` gets full vocabulary and a peer-to-peer tone.
+- **Level → conceptual depth.** Levels 1–3 stay on basics (diversification);
+  levels 10+ get effective-exposure math and cross-chain dynamics.
+
+So a young player at level 12 receives sophisticated *concepts* in simple
+*language*; an adult at level 1 receives basic *concepts* in adult *language*.
+
+**Diagnostic.** Want to see what the Coach actually produces across age bands
+before users do?
+
+```bash
+cd orinoco-app
+node scripts/diagnose-coach.mjs
+```
+
+That hits the deployed `coach` function 4× with the same representative
+balanced fund but varied `(ageBand, playerLevel)` combos — 10yo new / 14yo mid
+/ 17yo advanced / 25yo teacher-demo — and prints the responses side-by-side
+with token counts. Reads under a euro to run. Use it to spot reads that feel
+shallow at the top end before doing the heavier Layer 2 (tool use) work.
+
 The `delete-account` function calls `auth.admin.deleteUser()` using the service
 role. The DB cascade chain (profiles → funds → holdings/transactions/etc., all
 `ON DELETE CASCADE`) tears down the user's data automatically — see the

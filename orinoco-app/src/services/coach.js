@@ -2,17 +2,19 @@ import { MOCK_MODE, supabase } from "../lib/supabase.js";
 import { COINS, STABLECOIN_IDS } from "../data/coins.js";
 import { COUNTRIES } from "../data/countries.js";
 
-// Calls the `coach` edge function with a fund's composition.
+// Calls the `coach` edge function with a fund's composition + the player's
+// ageBand and level. Never sends exact age or DOB — band only (AI requirements §1.4).
+//
 // Returns `{ ok: true, text }` or `{ ok: false, reason }`.
 // Per PRD §6.7 acceptance: coach failures degrade silently — the UI should
 // hide itself rather than show an error popup.
 
-export async function fetchCoachRead({ fund, playerLevel }) {
+export async function fetchCoachRead({ fund, player }) {
   if (MOCK_MODE) {
     return mockCoachRead(fund);
   }
 
-  const payload = buildPayload(fund, playerLevel);
+  const payload = buildPayload(fund, player);
 
   try {
     const { data, error } = await supabase.functions.invoke("coach", {
@@ -31,7 +33,7 @@ export async function fetchCoachRead({ fund, playerLevel }) {
   }
 }
 
-function buildPayload(fund, playerLevel) {
+function buildPayload(fund, player) {
   const country = COUNTRIES.find((c) => c.code === fund.country);
   const allocations = (fund.coins ?? []).map((fc) => {
     const coin = COINS.find((c) => c.id === fc.id);
@@ -55,7 +57,8 @@ function buildPayload(fund, playerLevel) {
     mode: fund.type,
     jurisdiction: fund.country,
     jurisdictionLabel: country ? `${country.name} (${country.regulation})` : fund.country,
-    playerLevel,
+    playerLevel: player?.level ?? 1,
+    ageBand: player?.ageBand ?? "teen",
     allocations,
     totalPct,
     stablePct,

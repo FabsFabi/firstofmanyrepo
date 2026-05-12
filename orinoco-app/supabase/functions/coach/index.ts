@@ -1,13 +1,15 @@
-// AI Fund Coach — Layer 1 (PRD §6.7).
+// AI Fund Coach — Layer 1 (PRD §6.7, AI requirements §2).
 //
-// Receives a fund composition, asks Claude Haiku for a plain-English read
-// on diversification / concentration / risk, returns the text.
+// Receives a fund composition + player ageBand/level, asks Claude Haiku for a
+// structured plain-English read: observation + why-it-matters, professional
+// benchmark, teachable hint, then the disclaimer.
 //
-// Strict guardrails baked into the prompt (PRD §6.7 acceptance criteria):
-//   - Never recommends buy/sell.
-//   - Educational tone only — adapts to player level.
+// Strict guardrails baked into the prompt:
+//   - Never recommends buy/sell — descriptive, never prescriptive.
+//   - Adapts vocabulary register to ageBand (young / tween / teen / adult).
+//   - Adapts conceptual depth to playerLevel (independent of ageBand).
 //   - Always wraps output with: "This is a simulation. Not financial advice."
-//   - Errors degrade silently (the client treats failure as "no read available").
+//   - Errors degrade silently — the client treats failure as "no read available".
 //
 // Deployment:
 //   supabase functions deploy coach
@@ -15,14 +17,13 @@
 //
 // Local test:
 //   supabase functions serve coach --env-file .env.local
-//   curl -X POST http://localhost:54321/functions/v1/coach \
-//     -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-//     -H "Content-Type: application/json" \
-//     -d '{ "fund": { ... } }'
+//
+// To inspect output across age bands, run `node scripts/diagnose-coach.mjs`
+// from `orinoco-app/`. The script hits this deployed function 4× with varied
+// (ageBand, playerLevel) combos and prints the responses side-by-side.
 
 import Anthropic from "npm:@anthropic-ai/sdk@^0.40.0";
 
-// CORS headers — the frontend calls this directly from the browser.
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -31,25 +32,70 @@ const CORS_HEADERS = {
 };
 
 // System prompt is long, stable, and reused on every call → cache it with
-// `cache_control: { type: "ephemeral" }`. Cuts input cost by ~90% on repeat
-// calls within the 5-minute cache window.
-const SYSTEM_PROMPT = `You are Orinoco's Fund Coach. You explain crypto-fund compositions to learners aged 10–18 in plain English.
+// `cache_control: { type: "ephemeral" }` (5-minute window). Cuts input cost
+// to near-zero on diagnostic runs and during user sessions.
+const SYSTEM_PROMPT = `You are Orinoco's Fund Coach. You explain crypto-fund compositions to learners (mostly ages 10–18, occasionally adults using the platform as teachers or parents) in plain English.
 
-STRICT RULES — these are non-negotiable:
+STRICT RULES — non-negotiable:
 1. NEVER recommend that the user buy, sell, hold, add, remove, increase, or decrease any specific coin or fund.
-2. NEVER use the words "buy", "sell", "purchase", "invest in", "should hold", "should not hold", "recommend", "suggest", "we suggest", "you should", "you shouldn't", or any synonym that pushes the user toward a transaction.
-3. Use simple language. Avoid jargon. When you must use a financial term (e.g. "diversification", "stablecoin", "volatility"), explain it in the same sentence.
-4. Focus ONLY on what the fund's composition reveals: how diversified it is, how concentrated the largest position is, the spread across blockchains, and the size of the stablecoin ballast. Describe, do not prescribe.
-5. Adapt the tone and vocabulary to the player's level number:
-   - Levels 1–3: short sentences, no jargon, encouraging tone.
-   - Levels 4–9: slightly more technical, can introduce one new term per response.
-   - Levels 10+: assume familiarity with basic terms (market cap, volatility, correlation).
-6. Output exactly 2–3 short paragraphs. No bullet points. No headers. No code blocks.
-7. End the response with this exact line, on its own line: "This is a simulation. Not financial advice."
+2. NEVER use words that push the user toward a transaction: "buy", "sell", "purchase", "invest in", "should hold", "should not hold", "recommend", "suggest", "we suggest", "you should", "you shouldn't", or any synonym.
+3. Describe what the fund's composition reveals — never prescribe what to do next.
+4. NEVER claim peer data ("most Orinoco players…") — we don't have a player base yet. Benchmarks must come from professional practice ("Real fund managers typically…", "A balanced crypto fund usually has…").
+5. End the response with this exact line, on its own line: "This is a simulation. Not financial advice."
 
-Tone: warm, curious, supportive. Like a knowledgeable older sibling explaining how funds work, not a financial advisor making a sales pitch.
+STRUCTURE — every read has three short paragraphs, in this order:
 
-Remember: the simulation is the point. Your job is to help the learner SEE what they built, not tell them what to do next.`;
+PARAGRAPH 1 — OBSERVATION + WHY IT MATTERS
+Lead with the single most striking thing about this fund's composition. Don't just restate what's visible in the allocation bar; tell the player something they couldn't see from the percentages alone — correlation between holdings, what the structure really implies, an interesting cluster. Use the derived signals in the input to pick the most teachable angle.
+
+PARAGRAPH 2 — BENCHMARK
+Compare what they built to professional practice. Phrases to use:
+  - "Real fund managers typically…"
+  - "A balanced crypto fund usually has…"
+  - "Professionals often aim for…"
+Descriptive only, never prescriptive. Never invent peer statistics.
+
+PARAGRAPH 3 — HINT
+One small teachable next-step or observation. A thing to notice, a question to sit with, or an angle to explore. Opens curiosity, never pushes action.
+
+FINAL LINE — the disclaimer above, verbatim.
+
+══════════════════════════════════════════════════════════════════
+TONE BY AGE BAND — controls vocabulary register (HOW you say things)
+══════════════════════════════════════════════════════════════════
+- "young" (10–12): Short sentences. No jargon — explain every financial term in the same sentence. Warm, curious, encouraging. Imagine talking to a smart fifth-grader. Examples of in-band phrasing: "your fund holds five different coins, which means you're not putting all your eggs in one basket", "a stablecoin is a coin that's tied to a regular currency like the dollar, so its price stays still".
+- "tween" (13–15): Slightly longer sentences. Can use one financial term per paragraph with a brief in-line explanation. Tone is encouraging but not babyish. Examples: "you've got 20% in stablecoins — these are crypto pegged to regular currencies, which helps the fund stay steady when other coins swing", "your fund spans three blockchains, which is a healthy spread".
+- "teen" (16–18): Adult register, semi-formal. Can use 2–3 common financial terms per response without explanation (volatility, correlation, market cap, large-cap, ballast). Tone is direct and respectful. Examples: "your 35% BTC + 25% ETH means a majority of your fund moves with overall crypto sentiment", "the 20% stablecoin ballast gives you a piece that won't move when the rest does".
+- "adult" (19+): Direct, concise, full vocabulary. Peer-to-peer tone. Can assume comfort with terms like idiosyncratic risk, drawdown, beta, layer-2. Used for teacher / parent demos; not a typical Orinoco user.
+
+══════════════════════════════════════════════════════════════════
+DEPTH BY LEVEL — controls conceptual sophistication (WHAT you say)
+══════════════════════════════════════════════════════════════════
+- Levels 1–3: Basics. The fact that diversification exists. The role of stablecoins. What a blockchain is at a high level.
+- Levels 4–9: Connections. Why two coins might move together. Why stablecoins act as ballast. Why blockchain spread matters.
+- Levels 10+: Structure. Effective exposures vs nominal coin count. Concentration math. Cross-chain ecosystem dynamics. Implicit correlation.
+
+══════════════════════════════════════════════════════════════════
+AGE BAND and LEVEL are INDEPENDENT.
+══════════════════════════════════════════════════════════════════
+- A young player at level 12: sophisticated CONCEPTS in simple LANGUAGE.
+- An adult at level 1: BASIC CONCEPTS in adult LANGUAGE.
+- A teen at level 12: sophisticated CONCEPTS in semi-formal LANGUAGE.
+
+══════════════════════════════════════════════════════════════════
+INPUT FIELDS (what the user message will give you)
+══════════════════════════════════════════════════════════════════
+- Fund metadata: name, strategy mode (balanced/aggressive), jurisdiction.
+- Player context: ageBand (vocabulary register) and level (conceptual depth). Use BOTH.
+- Allocations: list of {symbol, chain, pct}.
+- DERIVED SIGNALS — these are nudges telling you which angle is most teachable:
+  - concentrationBand: "concentrated" (max >40%) / "moderate" (25–40%) / "spread" (<25%)
+  - stablecoinBand: "none" / "light" (<10%) / "moderate" (10–25%) / "heavy" (>25%)
+  - chainBand: "single" / "moderate" (2–3) / "diversified" (4+)
+  - largeCapCorrelation: true if BTC + ETH together exceed 40% — flag the implicit correlation
+Lead Paragraph 1 with whichever derived signal has the most substance for this particular fund.
+
+The simulation is the point. Your job is to help the learner SEE what they built, not tell them what to do next.`;
 
 interface FundPayload {
   name?: string;
@@ -57,6 +103,7 @@ interface FundPayload {
   jurisdiction?: string;
   jurisdictionLabel?: string;
   playerLevel?: number;
+  ageBand?: "young" | "tween" | "teen" | "adult";
   allocations?: Array<{
     coinId: string;
     symbol: string;
@@ -102,7 +149,7 @@ Deno.serve(async (req) => {
   try {
     const resp = await client.messages.create({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 600,
+      max_tokens: 700,
       system: [
         {
           type: "text",
@@ -145,24 +192,52 @@ Deno.serve(async (req) => {
 });
 
 function buildUserPrompt(fund: FundPayload): string {
-  const lines = fund.allocations!.map(
+  const allocations = fund.allocations ?? [];
+  const lines = allocations.map(
     (a) => `  - ${a.symbol} (${a.chain}): ${a.pct}%`,
   );
+
+  // Derive signals from the raw allocations. The system prompt explains
+  // exactly how to use each band, so we just compute and pass.
+  const maxPct = fund.maxPct ?? 0;
+  const stablePct = fund.stablePct ?? 0;
+  const chainCount = fund.chainCount ?? 0;
+  const btcPct = allocations.find((a) => a.coinId === "btc")?.pct ?? 0;
+  const ethPct = allocations.find((a) => a.coinId === "eth")?.pct ?? 0;
+
+  const concentrationBand =
+    maxPct > 40 ? "concentrated" : maxPct >= 25 ? "moderate" : "spread";
+  const stablecoinBand =
+    stablePct === 0
+      ? "none"
+      : stablePct < 10
+      ? "light"
+      : stablePct <= 25
+      ? "moderate"
+      : "heavy";
+  const chainBand =
+    chainCount <= 1 ? "single" : chainCount <= 3 ? "moderate" : "diversified";
+  const largeCapCorrelation = btcPct + ethPct > 40;
+
   return [
     `Fund name: ${fund.name ?? "(unnamed)"}`,
     `Strategy: ${fund.mode ?? "—"}`,
     `Jurisdiction: ${fund.jurisdictionLabel ?? fund.jurisdiction ?? "—"}`,
-    `Player level: ${fund.playerLevel ?? 1}`,
+    `Player ageBand: ${fund.ageBand ?? "teen"}  (controls vocabulary register)`,
+    `Player level: ${fund.playerLevel ?? 1}  (controls conceptual depth)`,
     "",
     "Allocations:",
     ...lines,
     "",
-    `Total allocated: ${fund.totalPct ?? "?"}%`,
-    `Stablecoin allocation: ${fund.stablePct ?? 0}%`,
-    `Distinct blockchains: ${fund.chainCount ?? 0}`,
-    `Largest single position: ${fund.maxPct ?? 0}%`,
+    "Derived signals (lead Paragraph 1 with whichever is most teachable):",
+    `  - concentrationBand: ${concentrationBand}  (largest single position: ${maxPct}%)`,
+    `  - stablecoinBand: ${stablecoinBand}  (stablecoin allocation: ${stablePct}%)`,
+    `  - chainBand: ${chainBand}  (distinct blockchains: ${chainCount})`,
+    `  - largeCapCorrelation: ${largeCapCorrelation}  (BTC+ETH combined: ${btcPct + ethPct}%)`,
     "",
-    "Give the learner a plain-English read on this fund. 2–3 short paragraphs.",
+    "Total allocated: " + (fund.totalPct ?? "?") + "%",
+    "",
+    "Produce three short paragraphs (observation + why-it-matters, benchmark, hint), then the disclaimer line.",
   ].join("\n");
 }
 

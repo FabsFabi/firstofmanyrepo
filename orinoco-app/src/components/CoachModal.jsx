@@ -17,7 +17,7 @@ export function CoachModal({ fund, onClose }) {
   useEffect(() => {
     let cancelled = false;
     setState({ status: "loading", text: null, reason: null, mock: false });
-    fetchCoachRead({ fund, playerLevel: player?.level ?? 1 }).then((res) => {
+    fetchCoachRead({ fund, player }).then((res) => {
       if (cancelled) return;
       if (res.ok) setState({ status: "ready", text: res.text, mock: !!res.mock });
       else setState({ status: "error", reason: res.reason ?? "Unavailable" });
@@ -25,7 +25,7 @@ export function CoachModal({ fund, onClose }) {
     return () => {
       cancelled = true;
     };
-  }, [fund, player?.level]);
+  }, [fund, player?.level, player?.ageBand]);
 
   // Esc to close.
   useEffect(() => {
