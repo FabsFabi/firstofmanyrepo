@@ -136,7 +136,20 @@ Format per entry:
 
 - **Opened:** 2026-05-11 by session "earn-owner" (Peter directly re-tasked this session to set up AI-layer characters; not Earn work)
 - **Severity:** warn
-- **Status:** OPEN
+- **Status:** ACK — triaged 2026-05-11 by orchestrator. Item-by-item disposition:
+  - **#1 Sonnet vs Haiku** → RESOLVED by **ADR-008** (Haiku 4.5 locked with explicit override + revisit clause).
+  - **#2 Reference doc in CLAUDE.md** → **ORI-007** (P2).
+  - **#3 Wire Coach edge fn** → **ORI-003** (P0).
+  - **#4 AI settings in PlayerContext + Settings** → **ORI-005** (P1).
+  - **#5 Moderation layer** → **ORI-004** (P0, ratified by ADR-012).
+  - **#6–10 NPC Track C work** → bundled as epic **ORI-006** with sub-items 6.1..6.5.
+  - **#11 Persona generator CLI** → **ORI-009** (P3, Track D).
+  - **#12 Test harness skeleton** → **ORI-010** (P2, REVIEW — already delivered on `ori-tbd-test-harness-mvp` by earn-owner).
+  - **#13 Free-tier scripted hints** → **ORI-008** (P1, editorial).
+  - Persona seed files (`/personas/*.json`, `voiceBible.js`, `coachPersonas.js`, `npcs.js`) → already landed in **ORI-001 snapshot** commit.
+  - Repo-state caveat → resolved by **ORI-000** bootstrap.
+
+  This alert remains a reference record; will move to RESOLVED when all sub-ORIs (ORI-003..ORI-010) land.
 - **Details:** Peter handed me `orinoco-ai-requirements-v1.md` (a new spec doc parallel to the PRD, not currently referenced from `CLAUDE.md`) and asked for "a different set of synthetic users and the different coaches." I read it as the §4 test-harness persona library plus the §3 NPC roster plus the §2.2 Coach tone variants — i.e., all the character/persona data the AI layer needs before Tracks B and C can wire up. Files added as additive, no edits to existing files:
 
   **New under `/personas/`:**
@@ -207,7 +220,17 @@ Format per entry:
 
 - **Opened:** 2026-05-11 by session "earn-owner"
 - **Severity:** warn
-- **Status:** OPEN
+- **Status:** ACK — triaged 2026-05-11 by orchestrator. Item-by-item disposition:
+  - **#1 Daily €1,000 trivia-reward cap** → **ORI-011** (P1, PRD §6.6 acceptance criterion).
+  - **#2 Persist earnedToday + streak outside component state** → **ORI-012** (P1, fixes visible UX bug).
+  - **#3 Expand trivia pool to ~50 questions** → **ORI-013** (P1, editorial — Fabiola).
+  - **#4 Fix "Earn Money" copy drift** → **ORI-014** (P2, CONTRACTS §1).
+  - **#5 Replace hardcoded hex with theme tokens** → **ORI-015** (P3, depends on tokens in `tailwind.config.js`).
+  - **#6 Per-question history label uses stable id** → **ORI-016** (P3, depends on ORI-013).
+
+  **⚠ Sequencing note:** ORI-011, ORI-012 touch `PlayerContext.jsx` + `Earn.jsx` — same files as ORI-002.7..ORI-002.9 (analytics hooks). Mitigation: ORI-002 (in progress) lands first; ORI-011..ORI-016 rebase on top.
+
+  This alert remains a reference record; will move to RESOLVED when ORI-011..ORI-016 all land.
 - **Details:** Peter assigned this session as owner of the Earn screen. Audit of `orinoco-app/src/pages/Earn.jsx` against PRD §6.6, the prototype, and `CONTRACTS.md` found 6 issues, ranging from a missing acceptance criterion to copy drift. Listing them here so the orchestrator can promote to `BACKLOG.md` with ORI-NNN IDs and priorities.
 
   Proposed backlog items:

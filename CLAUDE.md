@@ -23,8 +23,9 @@ Quick reference of `.orinoco/` files:
 
 ## Canonical artifacts
 
-- **PRD:** [Orinoco_PRD_v0.2.docx](Orinoco_PRD_v0.2.docx) — v0.2, May 2026, "Prototype approved — moving to buildable spec"
-- **Prototype (visual spec):** [orinoco-ecosystem.jsx](orinoco-ecosystem.jsx) — single-file React component, mock data, all 6 MVP screens
+- **PRD:** [Orinoco_PRD_v0.2.docx](Orinoco_PRD_v0.2.docx) — v0.2, May 2026, "Prototype approved — moving to buildable spec". Canonical for gameplay, screens, compliance.
+- **AI Capabilities spec:** [orinoco-ai-requirements-v1.md](orinoco-ai-requirements-v1.md) (also as `.docx`) — peer to the PRD, canonical for the four AI capabilities (Coach, NPCs, synthetic test users, persona generator), the GDPR-K data contract, the Free/Pro tier model, moderation, and cost ceilings. **Model recommendation overridden by ADR-008.**
+- **Prototype (visual spec):** [orinoco-ecosystem.jsx](orinoco-ecosystem.jsx) — single-file React component, mock data, all 6 MVP screens. Authoritative for visual decisions; design tokens move to `tailwind.config.js theme.extend` without value changes.
 - **App target:** [orinoco-app/](orinoco-app/) — React + Vite build
 
 ## Non-negotiables (apply to every commit)

@@ -56,11 +56,54 @@
 
 ---
 
+### ORI-006 — AI NPC system (Track C: 6 deterministic rivals + LLM commentary)
+
+- **Status:** TODO
+- **Priority:** P1 (Pro tier feature; doesn't block MVP gameplay; required for AI spec §3 Capability 2)
+- **Owner:** unclaimed
+- **Branch:** `ori-006-npc-system` (when claimed)
+- **Source:** promotes ALR-002 items 6–10
+- **PRD ref:** —
+- **AI spec ref:** §3 (NPCs), §7 (integration map), §11 (success criteria — moderation pass-rate)
+- **Dependencies:** ORI-004 (moderation layer) — NPCs MUST pass through moderation before display
+- **Tier:** Pro-only (Free shows 2 static NPCs from `npcs.js` `staticQuipFor`); enforced server-side per ADR-010
+- **Scope note:** strategy functions are pure JS (deterministic given a seed) — Claude generates voice/commentary only, never the trades themselves. Per AI spec §3.1.
+
+**Sub-items**
+
+| Sub-ID | Title | Priority | Acceptance |
+|--------|-------|----------|------------|
+| ORI-006.1 | 6 deterministic NPC strategy functions in `src/services/npcStrategies.js` | P1 | One pure-JS fn per NPC id (`connie`, `yannick`, `tara`, `dieter`, `dana`, `chris`); given a market snapshot + prior portfolio + seed, returns new allocation; reproducible across runs |
+| ORI-006.2 | NPC state slice in PlayerContext (per-NPC portfolio + cumulative sim P&L) | P1 | Game-day tick advances each NPC's portfolio; state persists to localStorage v1 (later: profiles table) |
+| ORI-006.3 | Rivals widget on Dashboard (top-3 NPCs by week-to-date P&L) | P1 | Free tier shows 2 NPCs with static quips; Pro shows up to 3 with batched LLM quips |
+| ORI-006.4 | Leaderboard tab on My Funds + Wall feed | P1 | Player + 6 NPCs ranked by sim P&L; Wall = chronological commentary feed; section on Dashboard first, graduates to its own screen later |
+| ORI-006.5 | Batched NPC commentary edge function `npc-commentary` | P1 | Triggers: day-end, market shock >15%, rank change with player, notable player action; one batched API call per trigger with reacting NPCs; expects JSON array back; **every quip passes moderation** before display; falls back to `staticQuipFor` on failure |
+
+---
+
 ## Open atomic items
 
-| ID | Title | Screen / Area | Priority | Status | PRD ref | Notes |
-|----|-------|---------------|----------|--------|---------|-------|
-| —  | —     | —             | —        | —      | —       | —     |
+| ID | Title | Screen / Area | Priority | Status | Source | PRD / AI-spec ref | Notes |
+|----|-------|---------------|----------|--------|--------|-------------------|-------|
+| ORI-003 | Wire Coach edge fn to use voiceBible / coachPersonas / npcs constants | `supabase/functions/coach/index.ts` | P0 | TODO | ALR-002 #3 | AI spec §1.2, §2.3 | Refactor inline `SYSTEM_PROMPT` → assembled via `buildCoachSystemPrompt({voiceBible, tone, verbosity})`. Tone + verbosity passed in from PlayerContext settings (depends on ORI-005). |
+| ORI-004 | Build moderation layer + `ai_proxy_audit` table (ADR-012 mandate) | `supabase/functions/_shared/moderation.ts` (new) · new migration | P0 | TODO | ALR-002 #5 + ADR-012 + CONTRACTS §3.5/§3.6 | AI spec §1.3, §3.5 | MVP: regex/keyword filter seeded from `voiceBible.js` `FORBIDDEN_TERMS` + length cap. On flag → safe fallback text (Coach: "Let me think about that differently…"; NPC: `staticQuipFor`) **plus** insert row into `ai_proxy_audit`. v2 upgrade: OpenAI Moderation API. |
+| ORI-005 | AI settings in PlayerContext + Settings screen wiring | `src/state/PlayerContext.jsx` · `src/pages/Settings.jsx` | P1 | TODO | ALR-002 #4 | AI spec §2.2, §6 | Persist `coachOn`, `floatingBubble`, `contextualPrompts`, `coachTone`, `coachVerbosity`, `npcsOn`, `trashTalkOn` to localStorage v1; mirror to `profiles` row (or new `profile_ai_preferences`) post-MVP. Coach toggles disabled in UI for Free tier. |
+| ORI-007 | Reference AI requirements doc in `CLAUDE.md` canonical artifacts | root `CLAUDE.md` | P2 | TODO | ALR-002 #2 | — | Add `orinoco-ai-requirements-v1.docx` (+ `.md`) to the canonical-artifacts table so future sessions read it as a peer to the PRD. |
+| ORI-008 | Free-tier scripted-hints content pool (~20 hand-authored variants) | `src/data/scriptedHints.json` (new) | P1 | TODO | ALR-002 #13 + ADR-010 | AI spec §9b.1 | Editorial work, likely Fabiola. Cycled on result screens (post-trade, post-fund-creation, post-trivia) for Free tier in place of LLM Coach. |
+| ORI-009 | Persona generator CLI (Track D — dev utility) | `dev-tools/persona-generator/` (new) | P3 | TODO | ALR-002 #11 | AI spec §5 | Node CLI or single-page HTML. Inputs: age, country, financial-literacy level, motivation, optional archetype. Emits `personas/gen_<country>_<age>_<short>.md`. Independent of Tracks A/B/C. |
+| ORI-010 | Test harness skeleton (Track D — dev utility) | `test-harness/` | P2 | REVIEW | ALR-002 #12 + earn-owner branch | AI spec §4 | **Already delivered** on `ori-tbd-test-harness-mvp` branch (10 commits + 1 revert + 1 misplaced commit). Pending orchestrator review/merge. Includes: persona loader, Playwright wrapper, Claude SDK wrapper, runner, seeder, reportWriter. |
+| ORI-011 | Daily €1,000 trivia-reward cap (PRD §6.6 acceptance) | `src/state/PlayerContext.jsx` · `src/pages/Earn.jsx` | P1 | TODO | ALR-001 #1 | PRD §6.6 | Cap derived from `history` (today's date); `grantTriviaReward` refuses payout once hit. UI shows remaining headroom + disables answer buttons when capped. |
+| ORI-012 | Persist `earnedToday` + `streak` outside component state | `src/state/PlayerContext.jsx` · `src/pages/Earn.jsx` | P1 | TODO | ALR-001 #2 | PRD §6.6 | Move to PlayerContext (filter `history` to today). Streak derives from consecutive-day-played dates, not hardcoded `5`. Fixes the visible UX bug where counters reset on tab switch. |
+| ORI-013 | Expand trivia question pool to ~50 questions across 5 difficulty tiers | `src/data/trivia.js` | P1 | TODO | ALR-001 #3 | PRD §6.6 (no repeat within 20 attempts) | Editorial work (likely Fabiola). Schema addition: each entry gains `difficulty: 1..5`. CONTRACTS update needed once schema confirmed. |
+| ORI-014 | Fix "Earn Money" copy drift to policy-compliant title | `src/pages/Earn.jsx` · `orinoco-ecosystem.jsx` | P2 | TODO | ALR-001 #4 | CONTRACTS §1 | Suggested replacement: "Earn" or "Earn Rewards". Subtitle "earn cash and XP" borderline — `cash` is in-app currency so likely acceptable; copy review. |
+| ORI-015 | Replace hardcoded hex inline styles with theme tokens | `src/pages/Earn.jsx` (lines 90–95) | P3 | TODO | ALR-001 #5 | CONTRACTS §6 | Drop inline `style={{ background: '#2ecc71', ... }}`; let existing Tailwind classes drive. Depends on tokens landing in `tailwind.config.js` (CONTRACTS §6 still TBD). |
+| ORI-016 | Per-question history label uses stable id, not text | `src/pages/Earn.jsx` (line 30) | P3 | TODO | ALR-001 #6 | — | Switch `source: \`Trivia: ${shortQ(t.q)}\`` to `id` or short slug once questions have stable ids (depends on ORI-013). |
 
-> Atomic items not yet seeded. ALR-001 (6 Earn-screen items) and ALR-002 (13 AI-layer items including moderation, NPC strategies, tier-aware Coach, persona generator) queued for triage.
-> Sequencing recommendation pending Fabiola's go-ahead: ADR sweep 006–012 → CONTRACTS.md population → atomic-item seed.
+> **Resolved (no backlog item needed):**
+> - ALR-002 #1 (Sonnet vs Haiku reconciliation) → **ADR-008** locks Haiku 4.5 with explicit override and revisit clause.
+> - ALR-001 collisions with ORI-002 (sub-items 2.7–2.9 touch `Earn.jsx`, `PlayerContext.jsx`) — mitigation: ORI-002 lands first; ORI-011..ORI-016 rebase on top.
+
+> **Coming next (from CONTRACTS §11 audit, blocker-class):**
+> - ORI-NNN: enforce JWT auth check on Coach edge function (G-1)
+> - ORI-NNN: implement `stripPii()` shared helper (G-3)
+> - Plus G-4..G-10 (rate limit, audit log, monthly cost cap, origin tightening) — to be filed as alerts then triaged.
